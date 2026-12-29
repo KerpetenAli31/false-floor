@@ -512,7 +512,7 @@ input[type="range"]::-moz-range-thumb{
    numCol: '#171917', numHalo: '#c8c8bc20'
   },
   {
-   name: 'Ters Köşe', roman: 'II',
+   name: 'Güvenme', roman: 'II',
    sky: ['#2a3941', '#445862', '#576d78', '#2f3f47'],
    sun: '#c2dae232', halo: '#cee4ec1e',
    layers: ['#425660', '#374851', '#2b3940', '#1e292e'],
@@ -521,7 +521,7 @@ input[type="range"]::-moz-range-thumb{
    numCol: '#11181c', numHalo: '#a8c6d020'
   },
   {
-   name: 'Yersen', roman: 'III',
+   name: 'Ters Köşe', roman: 'III',
    sky: ['#392f3e', '#56495c', '#695a70', '#3b3240'],
    sun: '#dcd0e430', halo: '#e4d8ec1c',
    layers: ['#534659', '#453a4a', '#362d3b', '#261f29'],
@@ -530,7 +530,7 @@ input[type="range"]::-moz-range-thumb{
    numCol: '#161119', numHalo: '#c4b4cc20'
   },
   {
-   name: 'Az Kaldı', roman: 'IV',
+   name: 'Yersen', roman: 'IV',
    sky: ['#2d3932', '#47594e', '#5b6f62', '#313d36'],
    sun: '#d2e2d430', halo: '#dcead81c',
    layers: ['#45564b', '#39473e', '#2c3831', '#1f2822'],
@@ -1060,11 +1060,11 @@ input[type="range"]::-moz-range-thumb{
  const STD = () => [{ x: 830, y: 453, w: 166 }];
  const ROOMS = [
   // 1
-  {tag: "exitPit",pitCuts: [{surface: "exit",x1: 1148,x2: 1208,triggerX: 1142,triggerDist: 42}]},
+  {tag: "exitPit",pitCuts: [{surface: "exit",x1: 1165,x2: 1244,triggerX: 1165,triggerDist: 55}]},
   // 2
-  {tag: "slabDodge",slabs: [{x: 810,y: 458,w: 158,dodge: {triggerX: 695,dx: 92,dy: 0,speed: 560}}]},
+  {tag: "slabDodge",slabs: [{x: 776,y: 462,w: 183,dodge: {triggerX: 678,dx: 110,dy: 0,speed: 590}}]},
   // 3
-  {tag: "fakeDoor",door: {fakeOpen: true}},
+  {tag: "politeShutter",events: [["threshold","feint"]]},
   // 4
   {tag: "popSpike",popSpikes: [{x: 468,w: 48,y: 517,triggerX: 488,triggerDist: 62}]},
   // 5
@@ -1072,193 +1072,193 @@ input[type="range"]::-moz-range-thumb{
   // 6
   {tag: "fakePlate",plates: [{x: 498,y: 517,kind: "fake",spikeOnStep: true},{x: 642,y: 517,kind: "real"}]},
   // 7
-  {tag: "dropBlock",dropBlocks: [{x: 278,w: 58,topY: 160,bottomY: 636,triggerX: 308,triggerDist: 72,speed: 980,returnAfter: 0.85}]},
+  {tag: "dropBlock",dropBlocks: [{x: 318,w: 84,topY: 168,bottomY: 638,triggerX: 290,triggerDist: 57,speed: 1390,returnAfter: 0.52}]},
   // 8
   {tag: "reverseOnArm",plates: [{x: 550,y: 517,kind: "reverse"}]},
   // 9
-  {tag: "fakePit",slabs: [],fakePit: true},
+  {tag: "fakePit",slabs: [],fakePit: true,plates: [{x: 575,y: 638,kind: "real"}]},
   // 10
-  {tag: "plateRunaway",plates: [{x: 520,y: 517,kind: "runaway",moveToX: 646,moveToY: 517,triggerDist: 68,dropSpikeAt: 520}]},
+  {tag: "plateRunaway",plates: [{x: 625,y: 517,kind: "runaway",triggerDist: 116,moveToX: 268,moveToY: 638}]},
   // 11
-  {tag: "crumbleTrap",slabs: [{x: 734,y: 490,w: 94,crumble: 0.34},{x: 862,y: 468,w: 94},{x: 988,y: 486,w: 94,crumble: 0.34}]},
+  {tag: "shortFuse",events: [],slabs: [{x: 752,y: 435,w: 110,crumble: 0.39},{x: 934,y: 341,w: 130,crumble: 0.48}]},
   // 12
   {tag: "trollSpring",ceilSpikes: [[548,128]],springs: [{x: 612,y: 517,w: 52,power: 1180,hidden: true}]},
   // 13
-  {tag: "pitCutFloor",pitCuts: [{surface: "floor",x1: 248,x2: 318,triggerX: 272,triggerDist: 52}]},
+  {tag: "suddenStair",events: [[-255,"wall",330,542,58,96]],plates: [{x: 357,y: 542,kind: "real"}]},
   // 14
-  {tag: "fakeSlab",slabs: [{x: 830,y: 432,w: 166,fake: true},{x: 830,y: 526,w: 166}]},
+  {tag: "fakeSlab",slabs: [{x: 746,y: 423,w: 191,fake: true},{x: 760,y: 522,w: 137}],plates: [{x: 504,y: 517,kind: "real"}]},
   // 15
-  {tag: "popWall",walls: [{x: 1166,y: 468,w: 32,h: 106,triggerX: 1152,triggerDist: 56}]},
+  {tag: "stepUp",events: [["plate","balcony",1264,449]],slabs: [{x: 834,y: 489,w: 196}]},
   // 16
-  {tag: "underPlate",plates: [{x: 550,y: 517,kind: "fake",spikeOnStep: true},{x: 550,y: 545,kind: "under"}]},
+  {tag: "underpass",events: [],plates: [{x: 550,y: 545,kind: "under"}],slabs: [{x: 792,y: 538,w: 210}]},
   // 17
-  {tag: "chaseSaw",saws: [{x1: 1060,y1: 488,x2: 410,y2: 488,r: 20,speed: 460,rushOnArm: true}]},
+  {tag: "chaseSaw",saws: [{x1: 885,y1: 490,x2: 351,y2: 490,r: 22,speed: 402,rushOnArm: true}],plates: [{x: 590,y: 517,kind: "real"}],slabs: [{x: 800,y: 389,w: 177}]},
   // 18
-  {tag: "lowGrav",plates: [{x: 550,y: 517,kind: "lowGrav"}],ceilSpikes: [[740,232]],slabs: [{x: 785,y: 558,w: 205}]},
+  {tag: "moonBoots",events: [["plate","balcony",1139,315]],plates: [{x: 550,y: 517,kind: "lowGrav"}],slabs: [{x: 771,y: 310,w: 127}]},
   // 19
-  {tag: "conveyorFlip",conveyors: [{x1: 394,x2: 710,y: 517,speed: -155,needArm: true}]},
+  {tag: "wrongWay",events: [["plate","belt",395,710,517,-185]],plates: [{x: 463,y: 517,kind: "real"}],slabs: [{x: 775,y: 495,w: 202}]},
   // 20
-  {tag: "doorFlee2",pitCuts: [{surface: "exit",x1: 1154,x2: 1206,triggerX: 1150,triggerDist: 44}],door: {flee: {triggerDist: 92,toX: 123,toY: 638,left: true}},popSpikes: [{x: 462,w: 46,y: 517,triggerX: 485,triggerDist: 58,needArm: true}]},
+  {tag: "secondThought",events: [["threshold","recall",873,420]],slabs: [{x: 795,y: 482,w: 184}]},
   // 21
-  {tag: "hiddenSlab",slabs: [{x: 830,y: 460,w: 166,hidden: true}]},
+  {tag: "hiddenSlab",slabs: [{x: 756,y: 470,w: 125,hidden: true},{x: 955,y: 390,w: 118,hidden: true}],plates: [{x: 629,y: 517,kind: "real"}]},
   // 22
   {tag: "ceilingFlip",roof: true,plates: [{x: 550,y: 517,kind: "flip"}],door: {invert: true},ceilSpikes: [[805,110]]},
   // 23
-  {tag: "baitAndSwitch",plates: [{x: 475,y: 517,kind: "real"}],popSpikes: [],trapdoor: true},
+  {tag: "trapdoor",events: [[535,"hole","deck",431,691]],slabs: [{x: 759,y: 514,w: 153}],plates: [{x: 492,y: 517,kind: "real"}]},
   // 24
-  {tag: "slabDodgeBack",slabs: [{x: 880,y: 458,w: 158,dodge: {triggerX: 695,dx: -82,dy: 0,speed: 560}}],popSpikes: [{x: 1136,w: 46,y: 574,triggerX: 1152,triggerDist: 55}]},
+  {tag: "disappearingStairs",events: [[574,"shatter",0,732,551,107]],slabs: [{x: 767,y: 410,w: 129},{x: 963,y: 450,w: 117}],plates: [{x: 477,y: 517,kind: "real"}],walls: [{x: 1106,y: 390,w: 38,h: 318}]},
   // 25
-  {tag: "fakeDoorSaw",door: {fakeOpen: true},saws: [{x1: 1210,y1: 546,x2: 410,y2: 546,r: 20,speed: 470,rushOnFakeDoor: true}]},
+  {tag: "openInvitation",events: [],door: {fakeOpen: true},slabs: [{x: 807,y: 470,w: 210}]},
   // 26
-  {tag: "chaserWall",chaserWall: {startX: 70,speed: 138,startOnArm: true},slabs: [{x: 830,y: 458,w: 166,crumble: 0.42}]},
+  {tag: "chaserWall",chaserWall: {startX: 291,speed: 228,startOnArm: true},slabs: [{x: 726,y: 420,w: 141,crumble: 0.45},{x: 930,y: 339,w: 158}],plates: [{x: 457,y: 517,kind: "real"}],walls: [{x: 1109,y: 337,w: 38,h: 371}]},
   // 27
-  {tag: "reverseZone",reverseRange: [705,1095]},
+  {tag: "reflection",events: [[775,"fold"]],slabs: [{x: 735,y: 443,w: 115},{x: 945,y: 368,w: 122}]},
   // 28
-  {tag: "dropCeilingExit",dropBlocks: [{x: 1188,w: 56,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1020,returnAfter: 0.85}]},
+  {tag: "steamLift",events: [["plate","slide",0,929,308,233]],plates: [{x: 785,y: 520,kind: "real",ride: 0}],slabs: [{x: 702,y: 520,w: 166}],walls: [{x: 1107,y: 318,w: 38,h: 390}]},
   // 29
-  {tag: "shiftingMirror",mirror: true,plates: [{x: 550,y: 517,kind: "real"}],slabs: [{x: 830,y: 456,w: 166,dodge: {triggerX: 695,dx: 68,dy: 65,speed: 510}}]},
+  {tag: "invertedBridge",events: [[530,"scissor",500,405]],slabs: [{x: 767,y: 526,w: 119},{x: 966,y: 383,w: 115}],plates: [{x: 453,y: 517,kind: "real"}],popSpikes: [{x: 642,w: 54,y: 517,triggerX: 657,triggerDist: 65},{x: 1135,w: 54,y: 574,triggerX: 1150,triggerDist: 65}]},
   // 30
-  {tag: "plateOnSlab",plates: [{x: 550,y: 517,kind: "fake",dropDeckCut: [506,594]},{x: 913,y: 453,kind: "real"}]},
+  {tag: "plateOnSlab",plates: [{x: 550,y: 517,kind: "fake",dropDeckCut: [506,594]},{x: 913,y: 453,kind: "real"}],slabs: [{x: 823,y: 453,w: 181}]},
   // 31
-  {tag: "springVault",springs: [{x: 668,y: 517,w: 66,power: 1095}],walls: [{x: 822,y: 365,w: 34,h: 350}],slabs: [{x: 928,y: 486,w: 140}],popSpikes: [{x: 1142,w: 46,y: 574,triggerX: 1160,triggerDist: 56}]},
+  {tag: "springVault",springs: [{x: 655,y: 517,w: 68,power: 1125}],walls: [{x: 824,y: 286,w: 38,h: 422}],slabs: [{x: 928,y: 486,w: 140}],popSpikes: [],plates: [{x: 474,y: 517,kind: "real"}]},
   // 32
-  {tag: "movingSaw",pitCuts: [{surface: "floor",x1: 235,x2: 298,triggerX: 256,triggerDist: 50}],saws: [{x1: 430,y1: 488,x2: 650,y2: 488,r: 20,speed: 1.85,phase: 0},{x1: 810,y1: 422,x2: 1010,y2: 422,r: 20,speed: 1.95,phase: 1.6}]},
+  {tag: "lowClearance",events: [["plate","lid",635,1040,352]],plates: [{x: 461,y: 517,kind: "real"}],slabs: [{x: 761,y: 491,w: 120},{x: 974,y: 488,w: 114}]},
   // 33
-  {tag: "doubleJump",slabs: [],plates: [{x: 550,y: 517,kind: "doubleJump"}],walls: [{x: 1110,y: 472,w: 28,h: 102,triggerX: 1075,triggerDist: 75}]},
+  {tag: "doubleJump",slabs: [],plates: [{x: 552,y: 638,kind: "doubleJump"}],walls: [{x: 959,y: 464,w: 38,h: 244}]},
   // 34
-  {tag: "fakeSlabSwap",slabs: [{x: 812,y: 456,w: 94,fake: true},{x: 906,y: 456,w: 112}]},
+  {tag: "deadCircuit",events: [[610,"off"]],plates: [{x: 471,y: 638,kind: "real"}],slabs: [{x: 834,y: 518,w: 135}],lasers: [{x: 725,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0},{x: 870,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0},{x: 1030,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0}]},
   // 35
-  {tag: "iceSurprise",ice: true,popSpikes: [{x: 604,w: 44,y: 517,triggerX: 618,triggerDist: 72}]},
+  {tag: "skidStop",events: [["plate","ice"]],plates: [{x: 486,y: 517,kind: "real"}],popSpikes: [{x: 622,w: 54,y: 517,triggerX: 637,triggerDist: 65}],slabs: [{x: 808,y: 422,w: 147}]},
   // 36
-  {tag: "doorChase",door: {flee: {triggerDist: 92,toX: 1352,toY: 574}},pitCuts: [{surface: "exit",x1: 1218,x2: 1278,triggerX: 1212,triggerDist: 44,needArm: true}]},
+  {tag: "thresholdRecoil",events: [["threshold","kick",708,-980]],slabs: [{x: 830,y: 494,w: 202}]},
   // 37
-  {tag: "crusherSurprise",dropBlocks: [{x: 516,w: 68,topY: 162,bottomY: 515,triggerX: 550,triggerDist: 68,speed: 1050,returnAfter: 0.9}]},
+  {tag: "plateLift",events: [[-354,"steal",615,393]],plates: [{x: 559,y: 517,kind: "real"}],slabs: [{x: 543,y: 393,w: 144},{x: 816,y: 401,w: 197}]},
   // 38
-  {tag: "pulsingLaser",lasers: [{x: 778,top: 92,bottom: 702,period: 2.5,onDur: 1.1,phase: 0},{x: 1040,top: 92,bottom: 702,period: 2.5,onDur: 1.1,phase: 1.25}],slabs: [{x: 830,y: 456,w: 166,conveyor: -135}]},
+  {tag: "pulsingLaser",lasers: [{x: 764,top: 93,bottom: 703,period: 2.84,onDur: 1.28,phase: 0.69},{x: 1050,top: 93,bottom: 703,period: 2.84,onDur: 1.25,phase: 2.1}],slabs: [{x: 804,y: 486,w: 193,conveyor: -129}],plates: [{x: 543,y: 545,kind: "under"}]},
   // 39
-  {tag: "plateRunaway2",plates: [{x: 565,y: 517,kind: "runaway",moveToX: 438,moveToY: 517,triggerDist: 70}],dropBlocks: [{x: 540,w: 58,topY: 162,bottomY: 515,triggerX: 565,triggerDist: 60,speed: 1020,returnAfter: 0.9}]},
+  {tag: "spillway",events: [["plate","wave",1336,574,-327,1094]],slabs: [{x: 723,y: 422,w: 130},{x: 931,y: 544,w: 160}],plates: [{x: 1011,y: 544,kind: "real",ride: 1}]},
   // 40
-  {tag: "part2Finale",door: {fakeOpen: true},plates: [{x: 550,y: 517,kind: "reverse"}],slabs: [{x: 816,y: 458,w: 162,dodge: {triggerX: 695,dx: 76,dy: 0,speed: 520,needArm: true}}],popSpikes: [{x: 1148,w: 46,y: 574,triggerX: 1164,triggerDist: 56,needArm: true}]},
+  {tag: "trade",events: [["plate","trade",118,638]],slabs: [{x: 786,y: 480,w: 183}],popSpikes: [{x: 291,w: 54,y: 638,triggerX: 306,triggerDist: 65}]},
   // 41
-  {tag: "sinkSlab",slabs: [{x: 830,y: 456,w: 166,sink: {speed: 185,rise: 115,maxY: 625}}],popSpikes: [],walls: [{x: 1190,y: 470,w: 36,h: 104,triggerX: 1150,triggerDist: 55}]},
+  {tag: "counterweight",events: [["plate","slide",1,938,350,208]],slabs: [{x: 740,y: 457,w: 143,sink: {speed: 137,rise: 98,maxY: 623}},{x: 946,y: 534,w: 120}],plates: [{x: 810,y: 457,kind: "real",ride: 0}],walls: [{x: 1097,y: 364,w: 38,h: 344}]},
   // 42
-  {tag: "popSpikeRow",popSpikes: [{x: 268,w: 44,y: 638,triggerX: 288,triggerDist: 58},{x: 460,w: 44,y: 517,triggerX: 480,triggerDist: 58},{x: 632,w: 44,y: 517,triggerX: 650,triggerDist: 58}]},
+  {tag: "baitSwitch",events: [[-352,"decoy"]],plates: [{x: 462,y: 517,kind: "real",spikeOnStep: true},{x: 639,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 816,y: 433,w: 162}],popSpikes: [{x: 1170,w: 54,y: 574,triggerX: 1185,triggerDist: 65}]},
   // 43
-  {tag: "crumbleChain",slabs: [{x: 730,y: 492,w: 88,crumble: 0.36},{x: 860,y: 472,w: 88,crumble: 0.36},{x: 988,y: 488,w: 88,crumble: 0.36}],door: {flee: {triggerDist: 86,toX: 1352,toY: 574}}},
+  {tag: "volley",events: [["plate","cross",483,386]],plates: [{x: 478,y: 517,kind: "real"}],slabs: [{x: 816,y: 407,w: 141},{x: 968,y: 540,w: 108}],popSpikes: [{x: 601,w: 54,y: 517,triggerX: 616,triggerDist: 65}],walls: [{x: 1109,y: 403,w: 38,h: 305}]},
   // 44
-  {tag: "fakeBridge",slabs: [{x: 708,y: 530,w: 122},{x: 830,y: 530,w: 130,fake: true},{x: 960,y: 530,w: 132}]},
+  {tag: "hollowCentre",events: [[672,"shatter",1]],slabs: [{x: 720,y: 528,w: 90},{x: 831,y: 510,w: 129},{x: 986,y: 502,w: 96}],plates: [{x: 633,y: 517,kind: "real"}],ceilSpikes: [[787,190]]},
   // 45
-  {tag: "dropTwin",dropBlocks: [{x: 478,w: 54,topY: 160,bottomY: 515,triggerX: 500,triggerDist: 58,speed: 1020,returnAfter: 0.85},{x: 1188,w: 56,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1020,returnAfter: 0.85}]},
+  {tag: "freightElevator",events: [[885,"balcony",1193,348]],plates: [{x: 836,y: 489,kind: "real",ride: 0}],slabs: [{x: 749,y: 480,w: 174,moveY: {base: 480,amp: 94,speed: 2.15}},{x: 976,y: 408,w: 120}]},
   // 46
-  {tag: "flyTroll",slabs: [],plates: [{x: 550,y: 517,kind: "fly"}],ceilSpikes: [[736,354]],popSpikes: [{x: 1138,w: 48,y: 574,triggerX: 1154,triggerDist: 58}]},
+  {tag: "flyTroll",slabs: [],plates: [{x: 509,y: 638,kind: "fly"}],ceilSpikes: [[820,226]],popSpikes: [],walls: [{x: 802,y: 392,w: 38,h: 316},{x: 1038,y: 471,w: 38,h: 237}]},
   // 47
-  {tag: "doorSwapSaw",door: {flee: {triggerDist: 92,toX: 123,toY: 638,left: true}},saws: [{x1: 790,y1: 422,x2: 1015,y2: 422,r: 20,speed: 1.95,phase: 0,needDoorFled: true}]},
+  {tag: "burningFuse",events: [[792,"wave",1054,467,-315,744]],slabs: [{x: 744,y: 467,w: 322}],saws: [{x1: 1160,y1: 357,x2: 1160,y2: 546,r: 22,speed: 2.72}],plates: [{x: 658,y: 517,kind: "real"}],walls: [{x: 1110,y: 467,w: 38,h: 241}]},
   // 48
-  {tag: "conveyorPit",conveyors: [{x1: 394,x2: 710,y: 517,speed: 165}],popSpikes: [{x: 608,w: 44,y: 517,triggerX: 622,triggerDist: 70}]},
+  {tag: "falseRunway",events: [[517,"belt",395,712,517,334]],plates: [{x: 485,y: 517,kind: "real"}],slabs: [{x: 786,y: 446,w: 136,fake: true},{x: 920,y: 544,w: 142}],ceilSpikes: [[712,174]],popSpikes: [{x: 1130,w: 54,y: 574,triggerX: 1145,triggerDist: 65}]},
   // 49
-  {tag: "blinkTroll",pitCuts: [{surface: "floor",x1: 256,x2: 320,triggerX: 276,triggerDist: 50}],slabs: [{x: 745,y: 482,w: 118,blink: {period: 3,onDur: 1.75,phase: 0}},{x: 938,y: 464,w: 118,blink: {period: 3,onDur: 1.75,phase: 1.9}}]},
+  {tag: "blinkTroll",pitCuts: [],slabs: [{x: 725,y: 477,w: 110,blink: {period: 3,onDur: 2.2,phase: 1.88}},{x: 939,y: 416,w: 142,blink: {period: 3,onDur: 2.12,phase: 0.19}}],plates: [{x: 1010,y: 416,kind: "real",ride: 1}],popSpikes: [],conveyors: [{x1: 1095,x2: 1370,y: 574,speed: -186}]},
   // 50
-  {tag: "fakePlateWall",plates: [{x: 550,y: 517,kind: "fake",spikeOnStep: true},{x: 1155,y: 574,kind: "real",moveDoorLeft: true}]},
+  {tag: "fakePlateWall",plates: [{x: 533,y: 517,kind: "fake",spikeOnStep: true},{x: 1170,y: 574,kind: "real",moveDoorLeft: true}],slabs: [{x: 812,y: 492,w: 153,moveX: {base: 812,amp: 72,speed: 1.72}}]},
   // 51
-  {tag: "springDouble",springs: [{x: 668,y: 517,w: 64,power: 985},{x: 890,y: 525,w: 66,power: 1120}],slabs: [{x: 822,y: 525,w: 136}],walls: [{x: 758,y: 400,w: 30,h: 315},{x: 995,y: 375,w: 32,h: 340}],popSpikes: [{x: 1138,w: 44,y: 574,triggerX: 1152,triggerDist: 56}]},
+  {tag: "springDouble",springs: [{x: 663,y: 517,w: 68,power: 1100},{x: 892,y: 525,w: 68,power: 1180}],slabs: [{x: 822,y: 525,w: 136}],walls: [{x: 764,y: 351,w: 38,h: 357},{x: 997,y: 291,w: 38,h: 417}],popSpikes: [],plates: [{x: 586,y: 517,kind: "real"}]},
   // 52
-  {tag: "mirrorReverse",mirror: true,reverseRange: [690,1440],slabs: [{x: 830,y: 458,w: 166,crumble: 0.42}]},
+  {tag: "glassHall",events: [[612,"fog"]],slabs: [{x: 753,y: 477,w: 113,moveY: {base: 477,amp: 65,speed: 2.15}},{x: 937,y: 416,w: 125}],saws: [{x1: 878,y1: 312,x2: 878,y2: 572,r: 22,speed: 2}],walls: [{x: 1104,y: 387,w: 38,h: 321}]},
   // 53
-  {tag: "crusherCombo",crushers: [{x: 516,w: 68,topY: 164,bottomY: 515,period: 3.1,phase: 0,slamDur: 0.24,holdDur: 0.42}],dropBlocks: [{x: 1188,w: 56,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1020,returnAfter: 0.85}]},
+  {tag: "clockwork",events: [[721,"press",985,106,501,1130]],slabs: [{x: 776,y: 499,w: 97},{x: 952,y: 507,w: 125}],crushers: [{x: 545,w: 72,topY: 155,bottomY: 517,period: 3.2,phase: 0.12}],plates: [{x: 603,y: 517,kind: "real"}]},
   // 54
-  {tag: "hiddenStep",slabs: [{x: 752,y: 486,w: 108,hidden: true},{x: 942,y: 462,w: 108}],ambush: 875},
+  {tag: "stolenExit",events: [["plate","move",973,350]],slabs: [{x: 744,y: 429,w: 129},{x: 896,y: 350,w: 160}],plates: [{x: 460,y: 517,kind: "fake",spikeOnStep: true},{x: 635,y: 517,kind: "real"}],lasers: [{x: 890,top: 93,bottom: 703,period: 2.94,onDur: 1.26,phase: 0}]},
   // 55
-  {tag: "laserSweep",slabs: [{x: 835,y: 462,w: 160,moveX: {base: 835,amp: 76,speed: 1.75,phase: 0}}],lasers: [{x: 880,top: 92,bottom: 704,period: 2.6,onDur: 1.1,phase: 0,sweep: {x1: 765,x2: 1030,speed: 1.45,phase: 0}}],trapdoor: true},
+  {tag: "laserSweep",slabs: [{x: 835,y: 462,w: 160,moveX: {base: 835,amp: 76,speed: 1.75,phase: 0}}],lasers: [{x: 780,top: 93,bottom: 703,period: 3,onDur: 1.62,phase: 1.6,sweep: {x1: 713,x2: 1115,speed: 1.94}}],trapdoor: false,plates: [{x: 488,y: 517,kind: "real"}]},
   // 56
-  {tag: "ceilingTrap",roof: true,plates: [{x: 550,y: 517,kind: "flip"}],door: {invert: true,flee: {triggerDist: 88,toX: 1350,toY: 162,invert: true}},popSpikes: [{x: 875,w: 54,y: 162,invert: true,triggerX: 895,triggerDist: 74}]},
+  {tag: "gravityWell",events: [[847,"flip"]],roof: true,plates: [{x: 478,y: 517,kind: "flip"}],slabs: [{x: 818,y: 510,w: 161}],ceilSpikes: [[634,94]],popSpikes: [],walls: [{x: 1102,y: 418,w: 38,h: 290}]},
   // 57
-  {tag: "chaserConveyor",chaserWall: {startX: 65,speed: 132,startOnArm: true},conveyors: [{x1: 394,x2: 710,y: 517,speed: -105}]},
+  {tag: "ferry",events: [[530,"slide",0,990,380,162]],slabs: [{x: 710,y: 487,w: 122}],plates: [{x: 475,y: 517,kind: "real"}],walls: [{x: 1114,y: 274,w: 38,h: 434}]},
   // 58
-  {tag: "trollSpring2",springs: [{x: 332,y: 638,w: 60,power: 1020,hidden: true},{x: 638,y: 517,w: 48,power: 1180,hidden: true}],ceilSpikes: [[580,124]]},
+  {tag: "highRoad",events: [[866,"hole","exit",1100,1210]],slabs: [{x: 735,y: 423,w: 133},{x: 906,y: 313,w: 152}],plates: [{x: 982,y: 313,kind: "real",ride: 1},{x: 550,y: 517,kind: "fake",spikeOnStep: true}],saws: [{x1: 800,y1: 368,x2: 920,y2: 386,r: 22,speed: 2.3}]},
   // 59
-  {tag: "doubleFakeSlab",slabs: [{x: 795,y: 429,w: 169,fake: true},{x: 792,y: 535,w: 190,conveyor: -165}],popSpikes: [],ceilSpikes: [],door: {flee: {triggerDist: 103,toX: 876,toY: 535,left: true}}},
+  {tag: "basement",events: [[802,"bridge"]],plates: [{x: 456,y: 638,kind: "real"},{x: 593,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 778,y: 452,w: 233,fake: true}],walls: [{x: 746,y: 536,w: 38,h: 172}],lasers: [{x: 966,top: 93,bottom: 703,period: 3,onDur: 1.23,phase: 0}]},
   // 60
-  {tag: "part3Finale",pitCuts: [{surface: "floor",x1: 245,x2: 308,triggerX: 264,triggerDist: 50}],crushers: [{x: 516,w: 68,topY: 164,bottomY: 515,period: 3.1,phase: 0,slamDur: 0.24,holdDur: 0.42}],slabs: [{x: 816,y: 458,w: 160,dodge: {triggerX: 695,dx: 74,dy: 0,speed: 520}}],lasers: [{x: 775,top: 92,bottom: 702,period: 2.6,onDur: 1.1,phase: 0}],popSpikes: [{x: 1148,w: 46,y: 574,triggerX: 1164,triggerDist: 54}]},
+  {tag: "timeout",events: [[770,"timer",3.25]],slabs: [{x: 821,y: 459,w: 155,moveX: {base: 821,amp: 67,speed: 2.2}}],crushers: [{x: 773,w: 72,topY: 155,bottomY: 455,period: 3.2,phase: 0}],lasers: [{x: 1070,top: 93,bottom: 703,period: 2.62,onDur: 1.04,phase: 0}],popSpikes: [{x: 1166,w: 54,y: 574,triggerX: 1181,triggerDist: 65}]},
   // 61
-  {tag: "timerTight",plates: [{x: 550,y: 517,kind: "timer",timerSec: 4.1}],pitCuts: [],slabs: [{x: 832,y: 443,w: 174,moveY: {base: 443,amp: 67,speed: 2.6}}]},
+  {tag: "cutPower",events: [["plate","blink",2.9,1.95,1.45],[911,"kick",677,-480]],slabs: [{x: 731,y: 466,w: 148},{x: 945,y: 507,w: 135}]},
   // 62
-  {tag: "sawRush2",saws: [{x1: 1050,y1: 488,x2: 410,y2: 488,r: 20,speed: 460,rushOnArm: true},{x1: 1260,y1: 488,x2: 410,y2: 488,r: 20,speed: 430,rushOnArm: true,rushDelay: 0.65}],trapdoor: true},
+  {tag: "squeezePlay",events: [[595,"pursuit",373,167],[856,"wall",1136,452,49,122]],plates: [{x: 519,y: 517,kind: "real"}],slabs: [{x: 795,y: 412,w: 186,conveyor: -120}]},
   // 63
-  {tag: "splitDeck",plates: [{x: 550,y: 517,kind: "real"}],slabs: [{x: 745,y: 482,w: 118,crumble: 0.26},{x: 938,y: 462,w: 118,dodge: {triggerX: 830,dx: 62,dy: 60,speed: 440}}],popSpikes: [{x: 1168,w: 46,y: 574,triggerX: 1182,triggerDist: 56}]},
+  {tag: "returnTicket",events: [["plate","move",166,638],["deck","pop",321,638,99]],plates: [{x: 983,y: 365,kind: "real",ride: 1},{x: 478,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 746,y: 436,w: 110},{x: 910,y: 365,w: 148}],saws: [{x1: 698,y1: 300,x2: 895,y2: 403,r: 22,speed: 1.94}]},
   // 64
-  {tag: "fakeOpenDoor2",door: {fakeOpen: true},pitCuts: [{surface: "exit",x1: 1164,x2: 1222,triggerX: 1152,triggerDist: 52}]},
+  {tag: "emptyThreat",events: [[706,"bridge"],[881,"retract"]],slabs: [{x: 948,y: 526,w: 140}],plates: [{x: 465,y: 638,kind: "real"}],ceilSpikes: [[752,118]],popSpikes: [{x: 1186,w: 54,y: 574,triggerX: 1201,triggerDist: 65}]},
   // 65
-  {tag: "iceDrop",ice: true,dropBlocks: [{x: 478,w: 54,topY: 160,bottomY: 515,triggerX: 500,triggerDist: 62,speed: 1000,returnAfter: 0.9},{x: 1188,w: 56,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1000,returnAfter: 0.9}]},
+  {tag: "headwind",events: [["plate","lift"],[757,"heavy"]],slabs: [{x: 848,y: 447,w: 140}],walls: [{x: 753,y: 312,w: 38,h: 396}],plates: [{x: 447,y: 517,kind: "real"}],lasers: [{x: 1060,top: 93,bottom: 703,period: 2.79,onDur: 1.29,phase: 0.29}]},
   // 66
-  {tag: "slabDodgeDouble",slabs: [{x: 785,y: 480,w: 112,dodge: {triggerX: 695,dx: -52,dy: 0,speed: 500}},{x: 942,y: 464,w: 116,crumble: 0.38}],ambush: 875},
+  {tag: "blindFreight",events: [[-298,"steal",440,638],["plate","beam",854,100,650,2.6,1.22]],plates: [{x: 518,y: 517,kind: "real"}],slabs: [{x: 754,y: 553,w: 115},{x: 936,y: 469,w: 130,hidden: true}]},
   // 67
-  {tag: "underPlateTrap",plates: [{x: 550,y: 517,kind: "fake",spikeOnStep: true},{x: 550,y: 545,kind: "under"}],popSpikes: [{x: 455,w: 48,y: 517,triggerX: 475,triggerDist: 56}],slabs: [],fakePit: true},
+  {tag: "roofSwitch",events: [["plate","flip",1280,162],[744,"wave",1000,192,-284,610]],roof: true,plates: [{x: 535,y: 545,kind: "under"},{x: 535,y: 517,kind: "fake",spikeOnStep: true}],slabs: [],ceilSpikes: [[1130,68]]},
   // 68
-  {tag: "lowGravSpikes",plates: [{x: 550,y: 517,kind: "lowGrav"}],ceilSpikes: [[445,215],[740,232]],slabs: [{x: 785,y: 558,w: 205,moveX: {base: 810,amp: 45,speed: 1.6,phase: 0}}]},
+  {tag: "escapeChute",events: [[620,"hole","deck",638,706],[861,"slide",1,983,544,460]],slabs: [{x: 727,y: 509,w: 126,crumble: 0.43},{x: 910,y: 392,w: 114}],lasers: [{x: 892,top: 93,bottom: 703,period: 2.81,onDur: 1.19,phase: 1.53}],plates: [{x: 593,y: 517,kind: "real"}]},
   // 69
-  {tag: "popWallPit",walls: [{x: 682,y: 422,w: 28,h: 95,triggerX: 658,triggerDist: 52}],trapdoor: true,slabs: [{x: 795,y: 505,w: 148,launch: 905}]},
+  {tag: "reverseCharge",events: [["plate","reverse"],[930,"saw",1360,548,840,381]],slabs: [{x: 824,y: 467,w: 157,moveX: {base: 824,amp: 78,speed: 1.91}}],plates: [{x: 589,y: 517,kind: "real"}]},
   // 70
-  {tag: "plateEscape",plates: [{x: 485,y: 517,kind: "runaway",moveToX: 898,moveToY: 453,triggerDist: 96,moveDoorLeft: true}],slabs: [{x: 792,y: 453,w: 207}]},
+  {tag: "doorstep",events: [["plate","trade",890,446],["threshold","balcony",598,350]],slabs: [{x: 798,y: 446,w: 186}],plates: [{x: 469,y: 517,kind: "real"}],saws: [{x1: 1004,y1: 437,x2: 1195,y2: 521,r: 22,speed: 2}]},
   // 71
-  {tag: "blinkLaser",pitCuts: [{surface: "floor",x1: 245,x2: 308,triggerX: 266,triggerDist: 48}],slabs: [{x: 805,y: 469,w: 185,blink: {period: 3.6,onDur: 2.6,phase: 0}}],lasers: [{x: 775,top: 92,bottom: 702,period: 3.6,onDur: 0.92,phase: 0}]},
+  {tag: "whiplash",events: [[675,"belt",714,1072,485,-378],[932,"press",1146,83,574,937]],slabs: [{x: 714,y: 485,w: 358}],plates: [{x: 477,y: 517,kind: "real"}],lasers: [{x: 914,top: 93,bottom: 703,period: 3.15,onDur: 1.15,phase: 0}]},
   // 72
-  {tag: "conveyorReverse",plates: [{x: 550,y: 517,kind: "reverse"}],conveyors: [{x1: 394,x2: 710,y: 517,speed: 135,flipOnArm: -145}]},
+  {tag: "freeFall",events: [[885,"shatter",1,930,559,145],[1027,"pop",1202,574,47]],slabs: [{x: 733,y: 413,w: 119},{x: 925,y: 324,w: 167}],plates: [{x: 792,y: 413,kind: "real",ride: 0}],ceilSpikes: [[949,138]]},
   // 73
-  {tag: "sinkSaw",slabs: [{x: 830,y: 458,w: 162,sink: {speed: 175,rise: 115,maxY: 625}}],saws: [{x1: 795,y1: 422,x2: 1015,y2: 422,r: 20,speed: 1.9,phase: 0}],popSpikes: [{x: 1148,w: 46,y: 574,triggerX: 1164,triggerDist: 54}],ambush: 875},
+  {tag: "loopback",events: [["threshold","recall",210,625],[485,"cross",486,538]],slabs: [{x: 740,y: 429,w: 132},{x: 951,y: 470,w: 109,conveyor: 91}],plates: [{x: 615,y: 517,kind: "real"}],popSpikes: [],walls: [{x: 1130,y: 451,w: 38,h: 257}]},
   // 74
-  {tag: "fakePitDouble",slabs: [],fakePit: true,popSpikes: [],springs: [{x: 927,y: 601,w: 68,power: 1020,hidden: true}],ceilSpikes: [[963,82]]},
+  {tag: "redHerring",events: [[-365,"decoy"],["plate","kick",1120,613]],plates: [{x: 640,y: 517,kind: "real",spikeOnStep: true},{x: 471,y: 517,kind: "fake",spikeOnStep: true}],walls: [{x: 718,y: 346,w: 38,h: 362}],slabs: [{x: 863,y: 403,w: 143}],lasers: [{x: 1073,top: 93,bottom: 703,period: 2.7,onDur: 0.98,phase: 0}]},
   // 75
-  {tag: "crusherTwin",mirror: true,crushers: [{x: 516,w: 68,topY: 164,bottomY: 515,period: 3.1,phase: 0,slamDur: 0.23,holdDur: 0.42},{x: 878,w: 68,topY: 164,bottomY: 451,period: 3.1,phase: 1.55,slamDur: 0.23,holdDur: 0.42}],door: {flee: {triggerDist: 90,toX: 1352,toY: 574}},pitCuts: [{surface: "exit",x1: 1222,x2: 1278,triggerX: 1218,triggerDist: 44,needArm: true}]},
+  {tag: "doubleExposure",events: [[655,"fold"],[920,"balcony",1237,393]],slabs: [{x: 813,y: 457,w: 178,moveY: {base: 457,amp: 69,speed: 2.1}}],crushers: [{x: 811,w: 72,topY: 155,bottomY: 448,period: 3.2,phase: 0},{x: 1069,w: 72,topY: 155,bottomY: 469,period: 3.2,phase: 1.57}]},
   // 76
-  {tag: "springOverhang",springs: [{x: 668,y: 517,w: 66,power: 1100}],walls: [{x: 824,y: 365,w: 34,h: 350}],slabs: [{x: 928,y: 486,w: 140}],popSpikes: [{x: 1126,w: 44,y: 574,triggerX: 1144,triggerDist: 54}],trapdoor: true},
+  {tag: "closingRoom",events: [[-314,"pursuit",1430,-124],["plate","hush"]],plates: [{x: 646,y: 389,kind: "real",ride: 0}],slabs: [{x: 571,y: 389,w: 150}],crushers: [{x: 945,w: 72,topY: 155,bottomY: 588,period: 3.2,phase: 0.86}],saws: [{x1: 856,y1: 481,x2: 1107,y2: 429,r: 22,speed: 2.66}]},
   // 77
-  {tag: "ceilingSaw",roof: true,plates: [{x: 550,y: 517,kind: "flip"}],door: {invert: true},saws: [{x1: 775,y1: 186,x2: 1015,y2: 186,r: 20,speed: 1.85,phase: 0}],popSpikes: [{x: 1158,w: 46,y: 162,invert: true,triggerX: 1175,triggerDist: 64}]},
+  {tag: "revolvingExit",events: [["slam","move",116,638],["plate","wave",159,638,323,624]],door: {fakeOpen: true},plates: [{x: 851,y: 434,kind: "real",ride: 0}],slabs: [{x: 748,y: 434,w: 206}],lasers: [{x: 731,top: 93,bottom: 703,period: 2.58,onDur: 1.19,phase: 0}]},
   // 78
-  {tag: "chaserBlink",chaserWall: {startX: 65,speed: 128,startOnArm: true},slabs: [{x: 745,y: 482,w: 118,blink: {period: 3,onDur: 1.8,phase: 0}},{x: 938,y: 464,w: 118,blink: {period: 3,onDur: 1.8,phase: 1.9}}]},
+  {tag: "shortcut",events: [[595,"double"],[918,"lid",978,1330,411]],slabs: [],plates: [{x: 490,y: 517,kind: "real"}],popSpikes: [{x: 1166,w: 54,y: 574,triggerX: 1181,triggerDist: 65}]},
   // 79
-  {tag: "hiddenBridgeTrap",slabs: [{x: 820,y: 468,w: 178,hidden: true}],lasers: [{x: 880,top: 92,bottom: 704,period: 2.6,onDur: 1.1,phase: 0,sweep: {x1: 765,x2: 1030,speed: 1.4,phase: 0}}],dropBlocks: [{x: 1188,w: 56,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1020,returnAfter: 0.85}]},
+  {tag: "pendulum",events: [["plate","slide",0,941,510,175],[955,"reverse"]],slabs: [{x: 706,y: 510,w: 147}],plates: [{x: 780,y: 510,kind: "real",ride: 0}],saws: [{x1: 914,y1: 297,x2: 914,y2: 520,r: 22,speed: 2.52}],walls: [{x: 1120,y: 494,w: 38,h: 214}]},
   // 80
-  {tag: "part4Finale",popSpikes: [{x: 268,w: 46,y: 638,triggerX: 288,triggerDist: 56}],plates: [{x: 472,y: 517,kind: "fake",spikeOnStep: true},{x: 634,y: 517,kind: "real"}],slabs: [{x: 816,y: 458,w: 160,dodge: {triggerX: 695,dx: 74,dy: 0,speed: 520},crumble: 0.48}],door: {flee: {triggerDist: 90,toX: 123,toY: 638,left: true,restoreSlabs: true}}},
+  {tag: "trapWithin",events: [[760,"fog"],["threshold","move",598,517]],plates: [{x: 458,y: 517,kind: "fake",spikeOnStep: true},{x: 633,y: 517,kind: "real"}],slabs: [{x: 774,y: 489,w: 257}],lasers: [{x: 1039,top: 93,bottom: 703,period: 3.2,onDur: 1.03,phase: 0.32}],crushers: []},
   // 81
-  {tag: "trollCallback",pitCuts: [{surface: "deck",x1: 604,x2: 658,triggerX: 600,triggerDist: 44,needArm: true},{surface: "exit",x1: 1146,x2: 1202,triggerX: 1142,triggerDist: 44}],popSpikes: [],ambush: 0,slabs: [{x: 808,y: 488,w: 173,launch: 790}]},
+  {tag: "lowBattery",events: [["plate","timer",5.35],[708,"scissor",387,500],[969,"wall",1168,446,56,128]],slabs: [{x: 743,y: 390,w: 133},{x: 947,y: 495,w: 121}],plates: [{x: 449,y: 517,kind: "real"}],lasers: [{x: 903,top: 93,bottom: 703,period: 2.85,onDur: 1.05,phase: 0}]},
   // 82
-  {tag: "sawCrusher",crushers: [{x: 516,w: 68,topY: 164,bottomY: 515,period: 3.1,phase: 0,slamDur: 0.23,holdDur: 0.42}],slabs: [{x: 830,y: 462,w: 160,moveX: {base: 830,amp: 68,speed: 1.7,phase: 0}}],saws: [{x1: 810,y1: 424,x2: 1015,y2: 424,r: 20,speed: 1.7,phase: 2.2}],walls: [{x: 1152,y: 472,w: 30,h: 102,triggerX: 1138,triggerDist: 56}]},
+  {tag: "snare",events: [[-339,"steal",626,517],["plate","ice"],[904,"wave",1340,574,-346,1094]],plates: [{x: 457,y: 517,kind: "fake",spikeOnStep: true},{x: 551,y: 517,kind: "real"}],slabs: [{x: 755,y: 501,w: 120,fake: true},{x: 870,y: 513,w: 137}],ceilSpikes: [[761,139]]},
   // 83
-  {tag: "doubleJumpLaser",slabs: [],plates: [{x: 550,y: 517,kind: "doubleJump"}],lasers: [{x: 785,top: 92,bottom: 702,period: 2.6,onDur: 1.1,phase: 0},{x: 1030,top: 92,bottom: 702,period: 2.6,onDur: 1.1,phase: 1.3}],springs: [{x: 1148,y: 574,w: 48,power: 1160,hidden: true}],ceilSpikes: [[1096,114]]},
+  {tag: "ejector",events: [["plate","kick",1130,342],[866,"shatter",1],[1003,"balcony",1224,389]],plates: [{x: 825,y: 522,kind: "real",ride: 0}],slabs: [{x: 754,y: 522,w: 159},{x: 958,y: 450,w: 129}],walls: [{x: 968,y: 345,w: 38,h: 363}],saws: [{x1: 1097,y1: 340,x2: 1097,y2: 534,r: 22,speed: 2.61}],lasers: [{x: 758,top: 93,bottom: 703,period: 2.85,onDur: 1.03,phase: 1.51}]},
   // 84
-  {tag: "fakeDoorChase",door: {fakeOpen: true},chaserWall: {startX: 65,speed: 122,startOnFakeDoor: true},plates: [{x: 913,y: 453,kind: "real"}]},
+  {tag: "prisonBreak",events: [["slam","pursuit",137,142],["plate","belt",722,1076,482,-238],[1058,"press",1224,72,574,1110]],door: {fakeOpen: true},slabs: [{x: 722,y: 482,w: 354}],plates: [{x: 552,y: 517,kind: "real"}],popSpikes: [{x: 657,w: 54,y: 517,triggerX: 672,triggerDist: 65}]},
   // 85
-  {tag: "reverseCrumble",plates: [{x: 550,y: 517,kind: "reverse"}],slabs: [{x: 730,y: 492,w: 92,crumble: 0.4},{x: 860,y: 472,w: 92,crumble: 0.4},{x: 988,y: 488,w: 92,crumble: 0.4}],ambush: 875},
+  {tag: "wrongSide",events: [["plate","flip",1263,162],[724,"reverse"],[1063,"flip",1263,574]],roof: true,ceilSpikes: [[850,77]],plates: [{x: 465,y: 517,kind: "real"}],slabs: [],popSpikes: [{x: 1200,w: 54,y: 574,triggerX: 1215,triggerDist: 65}]},
   // 86
-  {tag: "dropBlockTriple",dropBlocks: [{x: 272,w: 54,topY: 160,bottomY: 636,triggerX: 296,triggerDist: 62,speed: 1020,returnAfter: 0.85},{x: 604,w: 54,topY: 160,bottomY: 515,triggerX: 628,triggerDist: 58,speed: 1020,returnAfter: 0.85},{x: 1188,w: 54,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1020,returnAfter: 0.85}],slabs: [{x: 830,y: 458,w: 162,sink: {speed: 170,rise: 115,maxY: 620}}]},
+  {tag: "ratchet",events: [[640,"blink",3.6,2.42,0.93],[910,"beam",1093,92,690,2.4,0.95],["threshold","move",898,474]],slabs: [{x: 722,y: 531,w: 104},{x: 830,y: 474,w: 140},{x: 986,y: 405,w: 92}],plates: [{x: 457,y: 517,kind: "real"}],crushers: [{x: 1000,w: 72,topY: 155,bottomY: 415,period: 3.2,phase: 0.68}]},
   // 87
-  {tag: "strobeAmbush",plates: [{x: 550,y: 517,kind: "real"}],slabs: [{x: 830,y: 456,w: 162,crumble: 0.38}],lasers: [{x: 782,top: 92,bottom: 704,period: 2.45,onDur: 1.05}],popSpikes: [{x: 1148,w: 46,y: 574,triggerX: 1164,triggerDist: 56}]},
+  {tag: "trapLift",events: [[-305,"wall",386,497,47,141],["plate","lift"],[870,"saw",1296,399,642,411]],plates: [{x: 630,y: 380,kind: "real",ride: 0}],slabs: [{x: 565,y: 380,w: 130},{x: 910,y: 376,w: 153}],ceilSpikes: [[826,120]],lasers: [{x: 1078,top: 93,bottom: 703,period: 3.2,onDur: 0.96,phase: 0}]},
   // 88
-  {tag: "iceSawDoor",ice: true,saws: [{x1: 430,y1: 488,x2: 630,y2: 488,r: 20,speed: 1.85,phase: 0},{x1: 810,y1: 422,x2: 1015,y2: 422,r: 20,speed: 1.9,phase: 1.8}],door: {flee: {triggerDist: 88,toX: 1352,toY: 574}}},
+  {tag: "noRefunds",events: [[618,"pursuit",258,164],[798,"slide",0,902,495,410],[1105,"kick",590,-785]],slabs: [{x: 791,y: 411,w: 166}],plates: [{x: 461,y: 517,kind: "real"}],lasers: [{x: 1039,top: 93,bottom: 703,period: 2.51,onDur: 1.02,phase: 0}]},
   // 89
-  {tag: "flySaws",slabs: [],plates: [{x: 550,y: 517,kind: "fly"}],ceilSpikes: [[880,69]],saws: [],pitCuts: [{surface: "exit",x1: 1138,x2: 1192,triggerX: 1135,triggerDist: 46}],trapdoor: true,walls: [{x: 837,y: 408,w: 32,h: 315},{x: 1000,y: 381,w: 32,h: 338}]},
+  {tag: "threadNeedle",events: [["plate","fly"],[851,"heavy"],[964,"hole","exit",1129,1234]],slabs: [{x: 930,y: 520,w: 124}],plates: [{x: 535,y: 517,kind: "real"}],walls: [{x: 747,y: 399,w: 38,h: 309}],saws: [{x1: 883,y1: 321,x2: 883,y2: 541,r: 22,speed: 2.8}]},
   // 90
-  {tag: "springVault2",springs: [{x: 668,y: 517,w: 64,power: 985},{x: 890,y: 525,w: 66,power: 1120}],slabs: [{x: 795,y: 525,w: 170,crumble: 0.38}],walls: [],lasers: [{x: 1010,top: 92,bottom: 376,period: 2.6,onDur: 1.1,phase: 0}],door: {flee: {triggerDist: 95,toX: 485,toY: 517,left: true,restoreSlabs: true}}},
+  {tag: "relocation",events: [["plate","balcony",1198,374],["threshold","move",288,638],["return","wave",422,517,259,711]],slabs: [{x: 732,y: 438,w: 173},{x: 936,y: 413,w: 154}],plates: [{x: 536,y: 517,kind: "real"}],lasers: [{x: 916,top: 93,bottom: 703,period: 3.26,onDur: 0.96,phase: 1.23}],saws: []},
   // 91
-  {tag: "fakePlateTriple",plates: [{x: 273,y: 638,kind: "fake",spikeOnStep: true},{x: 468,y: 517,kind: "fake",spikeOnStep: true},{x: 628,y: 517,kind: "real"}],slabs: [{x: 812,y: 458,w: 158,dodge: {triggerX: 695,dx: 84,dy: 0,speed: 540}}],trapdoor: true},
+  {tag: "falseBottom",events: [[-365,"hole","deck",438,529],["plate","double"],[840,"cross",478,371]],plates: [{x: 276,y: 638,kind: "fake",spikeOnStep: true},{x: 480,y: 517,kind: "fake",spikeOnStep: true},{x: 655,y: 517,kind: "real"}],slabs: [],walls: [{x: 1087,y: 445,w: 38,h: 263}]},
   // 92
-  {tag: "conveyorCrusher",conveyors: [{x1: 394,x2: 710,y: 517,speed: 120}],crushers: [{x: 516,w: 68,topY: 164,bottomY: 515,period: 3.1,phase: 0,slamDur: 0.23,holdDur: 0.42}],slabs: [{x: 830,y: 458,w: 162,crumble: 0.42}],lasers: [{x: 778,top: 92,bottom: 702,period: 2.6,onDur: 1.1,phase: 0}]},
+  {tag: "smokeScreen",events: [[614,"fog"],[811,"lid",926,1143,349],[1057,"reverse"]],plates: [{x: 508,y: 517,kind: "real"}],slabs: [{x: 728,y: 502,w: 123},{x: 954,y: 530,w: 111}],crushers: [{x: 901,w: 72,topY: 155,bottomY: 460,period: 3.2,phase: 0.28}],popSpikes: [{x: 1160,w: 54,y: 574,triggerX: 1175,triggerDist: 65}]},
   // 93
-  {tag: "ceilingFlipDodge",roof: true,plates: [{x: 550,y: 517,kind: "flip"}],door: {invert: true},ceilSpikes: [[785,92]],popSpikes: [{x: 1015,w: 50,y: 162,invert: true,triggerX: 1034,triggerDist: 70}]},
+  {tag: "sandwich",events: [["plate","saw",1080,485,340,415],[645,"bridge"],[932,"flip",1248,162]],slabs: [],roof: true,plates: [{x: 475,y: 517,kind: "real"}],ceilSpikes: [[1097,64]],lasers: [{x: 881,top: 93,bottom: 703,period: 2.74,onDur: 1.25,phase: 0}]},
   // 94
-  {tag: "hiddenCrumble",slabs: [{x: 830,y: 416,w: 140,fake: true},{x: 752,y: 486,w: 112,hidden: true},{x: 944,y: 468,w: 112,crumble: 0.38}],ambush: 875},
+  {tag: "lateFee",events: [["plate","trade",427,517],["return","timer",4.5],["threshold","move",1266,574]],slabs: [{x: 795,y: 496,w: 207,moveX: {base: 795,amp: 39,speed: 1.92}}],plates: [{x: 649,y: 517,kind: "real"}],crushers: [{x: 1114,w: 72,topY: 155,bottomY: 568,period: 3.2,phase: 1.48}]},
   // 95
-  {tag: "timerGauntlet",plates: [{x: 550,y: 517,kind: "timer",timerSec: 5}],popSpikes: [{x: 636,w: 44,y: 517,triggerX: 650,triggerDist: 56}],slabs: [{x: 835,y: 462,w: 160,moveX: {base: 835,amp: 70,speed: 1.8,phase: 0}}],walls: [{x: 1152,y: 472,w: 30,h: 102,triggerX: 1138,triggerDist: 56}]},
+  {tag: "aftershock",events: [[678,"shatter",0,779,539,201],[925,"spring",1165,574,85,1120],["threshold","recall",846,480]],slabs: [{x: 772,y: 396,w: 215}],ceilSpikes: [[1100,124]],plates: [{x: 497,y: 517,kind: "real"}],lasers: [{x: 1030,top: 93,bottom: 703,period: 2.82,onDur: 1.21,phase: 0}]},
   // 96
-  {tag: "chaserSpring",chaserWall: {startX: 65,speed: 126,startOnArm: true},springs: [{x: 668,y: 517,w: 66,power: 1100}],walls: [{x: 824,y: 365,w: 34,h: 350}],slabs: [{x: 928,y: 486,w: 140,blink: {period: 3,onDur: 1.8,phase: 0}}]},
+  {tag: "freightTrain",events: [["plate","belt",395,706,517,280],[709,"press",921,105,478,824],[1010,"wave",1340,574,-394,1096]],slabs: [{x: 783,y: 479,w: 260}],plates: [{x: 444,y: 517,kind: "real"}],popSpikes: [{x: 636,w: 54,y: 517,triggerX: 651,triggerDist: 65}],saws: [{x1: 836,y1: 380,x2: 877,y2: 481,r: 22,speed: 2}]},
   // 97
-  {tag: "reverseIce",ice: true,mirror: true,plates: [{x: 550,y: 517,kind: "reverse"}],lasers: [{x: 880,top: 92,bottom: 704,period: 2.6,onDur: 1.1,phase: 0,sweep: {x1: 765,x2: 1030,speed: 1.4,phase: 0}}],trapdoor: true},
+  {tag: "stormCell",events: [[645,"reverse"],[773,"blink",3.24,2.1,1.22],[1066,"pursuit",859,123]],slabs: [{x: 738,y: 453,w: 136},{x: 955,y: 527,w: 130}],plates: [{x: 520,y: 517,kind: "real"}],walls: [{x: 1180,y: 466,w: 38,h: 242}],lasers: [{x: 936,top: 93,bottom: 703,period: 3.24,onDur: 0.95,phase: 0.9}]},
   // 98
-  {tag: "doorFleeLoop",door: {flee: {triggerDist: 92,toX: 123,toY: 638,left: true},flee2: {triggerDist: 92,toX: 1345,toY: 574,left: false}},pitCuts: [{surface: "deck",x1: 518,x2: 576,triggerX: 548,triggerDist: 44,needFlee1: true}]},
+  {tag: "backstage",events: [["plate","move",124,638],["home","flip",1263,162],[727,"fold"]],roof: true,plates: [{x: 894,y: 456,kind: "real",ride: 0}],slabs: [{x: 785,y: 456,w: 218}],saws: [{x1: 422,y1: 488,x2: 674,y2: 488,r: 22,speed: 2.52}],ceilSpikes: [[524,73],[1020,95]]},
   // 99
-  {tag: "preFinale",pitCuts: [],crushers: [{x: 516,w: 68,topY: 164,bottomY: 515,period: 3.1,phase: 0,slamDur: 0.23,holdDur: 0.42}],slabs: [{x: 816,y: 458,w: 160,dodge: {triggerX: 695,dx: 74,dy: 0,speed: 520}}],lasers: [],dropBlocks: [{x: 1188,w: 56,topY: 160,bottomY: 572,triggerX: 1208,triggerDist: 56,speed: 1020,returnAfter: 0.85}],conveyors: [{x1: 390,x2: 708,y: 517,speed: 50,flipOnArm: -134}]},
+  {tag: "lastTrain",events: [["plate","timer",6.9],[661,"slide",0,942,522,158],[976,"beam",1110,91,678,2.32,1.24]],slabs: [{x: 698,y: 522,w: 142}],plates: [{x: 464,y: 517,kind: "real"}],saws: [{x1: 886,y1: 277,x2: 886,y2: 544,r: 22,speed: 2.12}],crushers: [{x: 1169,w: 72,topY: 155,bottomY: 574,period: 3.2,phase: 0.48}]},
   // 100
-  {tag: "grandTrollFinale",door: {fakeOpen: true,flee: {triggerDist: 92,toX: 123,toY: 638,left: true}},plates: [{x: 550,y: 517,kind: "doubleJump"}],slabs: [{x: 830,y: 462,w: 162,moveX: {base: 830,amp: 66,speed: 1.75,phase: 0}}],lasers: [{x: 778,top: 92,bottom: 704,period: 2.6,onDur: 1.1,phase: 0}],saws: [{x1: 1045,y1: 422,x2: 410,y2: 422,r: 20,speed: 440,rushOnDoorFled: true}],popSpikes: [{x: 206,w: 42,y: 638,triggerX: 226,triggerDist: 52,needDoorFled: true}]}
+  {tag: "curtainCall",events: [["slam","cross",538,484],["plate","scissor",449,518],["threshold","move",123,638]],door: {fakeOpen: true},plates: [{x: 474,y: 517,kind: "real"},{x: 650,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 717,y: 451,w: 171},{x: 927,y: 495,w: 156}],lasers: [{x: 916,top: 93,bottom: 703,period: 3.25,onDur: 0.94,phase: 0.74}],popSpikes: []}
  ];
  if (ROOMS.length !== 100) throw new Error('100 bölüm olmalı');
  for (let i = 1; i < ROOMS.length; i++) {
@@ -1343,7 +1343,7 @@ input[type="range"]::-moz-range-thumb{
   };
 
   L = {
-   t: 0, armT: 0,
+   beat:0, lastCue:0, skid:false, t: 0, armT: 0,
    fade: reason === 'new' ? 0.55 : 0, // Instant crisp respawn on death!
    dead: 0, cause: '', end: 0,
    armed: false,
@@ -1453,7 +1453,97 @@ input[type="range"]::-moz-range-thumb{
   return false;
  }
 
+ // Events are consumed once in order. All timers use simulation time.
+ function roomBeat() {
+  const cue=room.events?.[L.beat];
+  if(!cue)return;
+  const [at,fx,a,b,c,d,e]=cue,door=L.door;
+  const ready=at==='slam'?door.fakeTripped:
+   at==='threshold'?L.armed&&!!P.on&&abs(P.x-door.targetX)<36&&abs(P.y-door.targetY)<16:
+   at==='land'?L.armed&&P.on==='exit':
+   at==='air'?L.armed&&!P.on&&P.vy<0:
+   at==='return'?L.armed&&P.x<910:
+   at==='home'?L.armed&&P.x<290:
+   at==='deck'?L.armed&&P.x<670:
+   at==='plate'?L.armed:
+   at<0?P.x>=-at:L.armed&&P.x>=at;
+  if(!ready)return;
+  L.beat++; L.lastCue=L.t;
+  function relocate(x,y){
+   addPuff(door.x,door.y-40,'#e9e0bf',10);
+   door.targetX=x;door.targetY=y;door.left=x<P.x;door.invert=y===162;
+   door.open=0; door.fleeStage++;
+  }
+  function send(x,y){
+   addPuff(P.x,P.y-24,'#b53934',11);
+   P.x=x;P.y=y;P.vy=0;P.vx=0;P.on='';grace=buffer=0;
+   addPuff(x,y-24,'#eee9d6',8);
+  }
+  function teeth(x,y,w,h=32){
+   L.popSpikes.push({x,y,w,h,popped:true,popT:0,hNow:0,invert:y===162});
+  }
+  function bolt(x,y,to,speed,delay=0){
+   L.saws.push({x1:x,y1:y,x2:to,curX:x,curY:y,angle:0,r:23,speed,rushWait:delay,rushOnArm:true,rushStarted:true});
+  }
+  function board(x,y,w){
+   const i=L.slabs.length;
+   L.slabs.push({x,y,w,id:'slab'+i,baseX:x,baseY:y,curX:x,curY:y,live:true,targetX:x,targetY:y,phaseT:0});
+  }
+  function slide(i,x,y,v){
+   const s=L.slabs[i];s.dodged=true;s.targetX=x;s.targetY=y;s.dodge={speed:v};s.moveX=s.moveY=null;
+  }
+  switch(fx){
+   case 'move': relocate(a,b);break;
+   case 'balcony': board(a-74,b,148);relocate(a,b);break;
+   case 'recall': send(a,b);break;
+   case 'trade': send(door.targetX,door.targetY);relocate(a,b);break;
+   case 'slide':slide(a,b,c,d);break;
+   case 'scissor': L.slabs.forEach((s,i)=>slide(i,s.baseX,i%2?a:b,320));break;
+   case 'shatter': {
+    const s=L.slabs[a]; s.broke=true;addPuff(s.curX+55,s.curY,'#554e44',15);
+    if(b)board(b,c,d);break;
+   }
+   case 'bridge':L.bridge=true;break;
+   case 'retract':L.bridge=false;break;
+   case 'spring':L.springs.push({x:a,y:b,w:c,power:d,revealed:true,bounce:0});break;
+   case 'kick':P.vy=-a; P.vx=b;P.on='';grace=buffer=0;break;
+   case 'pop':teeth(a,b,c,d);break;
+   case 'hole':L.pitCuts.push({surface:a,x1:b,x2:c,opened:true});break;
+   case 'wall': L.walls.push({x:a,y:b,w:c,h:d,active:true,curY:b+d});break;
+   case 'saw':bolt(a,b,c,d);break;
+   case 'cross':bolt(1330,a,420,390);bolt(320,b,1320,440,.44);break;
+   case 'pursuit':L.chaser={x:a,speed:b,active:true};break;
+   case 'belt':L.conveyors.push({x1:a,x2:b,y:c,curSpeed:d});break;
+   case 'ice':L.skid=true;break;
+   case 'flip':flipGravity(!P.up);if(a)relocate(a,b);break;
+   case 'reverse':L.reverseActive=!L.reverseActive;L.revFlash=.92;break;
+   case 'lift':L.lowGrav=true;break;
+   case 'fly':L.fly=true;break;
+   case 'heavy':L.lowGrav=false;L.fly=false;break;
+   case 'double':L.doubleJump=true;L.air=1;break;
+   case 'timer':L.countdown=a;break;
+   case 'press':L.dropBlocks.push({x:a,w:b,topY:155,curY:155,bottomY:c,speed:d,state:'fall',returnAfter:.55});break;
+   case 'beam':L.ray={x:a,top:b,bottom:c,period:d,onDur:e,start:L.t};break;
+   case 'wave':L.wave={x:a,y:b,v:c,until:d,start:L.t};break;
+   case 'lid':L.lid={x:a,to:b,y:c};break;
+   case 'decoy':for(const p of L.plates) p.kind=p.kind==='fake'?'real':'fake'; break;
+   case 'steal': {
+    const p=L.plates.find(p=>p.kind!=='fake');
+    p.ranAway=true;p.moveToX=a;p.moveToY=b; break;
+   }
+   case 'fog':L.slabs.forEach(s=>{s.hidden=true;s.revealAlpha=.12});break;
+   case 'fold':mirror=!mirror;bgCanvas.style.transform=mirror?'scaleX(-1)':'';break;
+   case 'blink':L.slabs.forEach((s,i)=>{s.blink={period:a,onDur:b,phase:i*c-L.t};});break;
+   case 'off': L.bypass=true; L.ray=null;L.lid=null;L.wave=null;L.chaser=null;L.saws=[];L.popSpikes=[];break;
+   case 'feint':door.open=0;L.stall=L.t+.64;break;
+   case 'hush':L.chaser=null;L.saws=[];L.crushers=[];L.dropBlocks=[];L.bridge=true;break;
+  }
+  noise(fx==='shatter'?'crack':fx==='kick'?'spring':'trap');triggerShake(3,.09);
+ }
+ function pulseX(){const w=L.wave;return w.x+w.v*(L.t-w.start)}
+
  function tickTraps(dt) {
+  roomBeat();
   if(room.ambush && L.armed && !L.strike && P.x>room.ambush){
    L.strike=true;noise('trap');
    L.saws.push({x1:1340,curX:1340,curY:549,x2:730,y1:549,r:24,angle:0,speed:445,rushOnArm:true,rushStarted:true,rushWait:0});
@@ -1667,9 +1757,11 @@ input[type="range"]::-moz-range-thumb{
     const f = 0.5 - 0.5 * cos(L.t * lz.sweep.speed + (lz.sweep.phase || 0));
     lx = lerp(lz.sweep.x1, lz.sweep.x2, f);
    }
-   L.lasers.push({ x: lx, top: lz.top, bottom: lz.bottom, active });
+   if(L.bypass)active=false; L.lasers.push({ x: lx, top: lz.top, bottom: lz.bottom, active });
   }
 
+  if(L.ray){const r=L.ray;L.lasers.push({...r,active:(L.t-r.start)%r.period<r.onDur});}
+  if(L.wave && (pulseX()-L.wave.until)*L.wave.v>0)L.wave=null;
   // Runaway plates smooth slide!
   for (const pl of L.plates) {
    if (pl.kind === 'runaway' && !pl.ranAway && !pl.hidden) {
@@ -1687,6 +1779,9 @@ input[type="range"]::-moz-range-thumb{
    }
   }
 
+  for(const p of L.plates)if(p.ride!=null){
+   const s=L.slabs[p.ride];p.curX=s.curX+s.w*.5;p.curY=s.curY;
+  }
   // Door logic: fakeOpen slam + fleeing door!
   const dr = L.door;
   if (dr.fakeOpen && !dr.fakeTripped) {
@@ -1699,7 +1794,7 @@ input[type="range"]::-moz-range-thumb{
     for (const sw of L.saws) if (sw.rushOnFakeDoor) sw.rushStarted = true;
    }
   } else {
-   dr.open = lim(dr.open + (L.armed ? 1 : -1) * dt * 4.5);
+   dr.open = lim(dr.open + (L.armed && !(L.stall>L.t) ? 1 : -1) * dt * 4.5);
   }
 
   // Fleeing door trigger!
@@ -1729,7 +1824,7 @@ input[type="range"]::-moz-range-thumb{
 
  function move(dt) {
   const dir = goX();
-  const ice = !!room.ice;
+  const ice = !!room.ice||L.skid;
   const g = P.up ? -1 : 1;
   const mx = ice ? 385 : 340;
   const acc = P.on ? (ice ? (dir ? 795 : 113) : 3570) : 1720;
@@ -1769,6 +1864,7 @@ input[type="range"]::-moz-range-thumb{
   P.on = '';
 
   if (!P.up) {
+   if(L.lid&&P.x>L.lid.x&&P.x<L.lid.to&&P.y<L.lid.y+55){P.y=L.lid.y+55;P.vy=max(0,P.vy)}
    if (L.roof && P.y < 221) { P.y = 221; P.vy = max(0, P.vy); }
    if (P.y < 145) { P.y = 145; P.vy = max(0, P.vy); }
 
@@ -1852,6 +1948,7 @@ input[type="range"]::-moz-range-thumb{
 
   const lo = P.up ? P.y : P.y - 54, hi = P.up ? P.y + 54 : P.y;
 
+  if(L.wave && abs(P.x-pulseX())<32 && hi>L.wave.y-30 && lo<L.wave.y){perish('wave');return}
   // Ceiling spikes
   for (const [sx, sw] of L.ceilSpikes) {
    const spikeBot = L.roof ? 210 : 254;
@@ -1900,14 +1997,14 @@ input[type="range"]::-moz-range-thumb{
   }
 
   // Chaser spiked wall!
-  if (L.chaser && L.chaser.active && P.x < L.chaser.x + 16) {
+  if (L.chaser && L.chaser.active && (L.chaser.speed<0?P.x>L.chaser.x-16:P.x<L.chaser.x+16)) {
    perish('chaser'); return;
   }
  }
 
  function checkPlates() {
   for (const pl of L.plates) {
-   if (pl.hidden || pl.kind === 'under') continue;
+   if (pl.hidden || pl.kind === 'under') {pl.wasOn=false; continue;}
    const on = !!P.on && abs(P.y - pl.curY) < 6 && abs(P.x - pl.curX) < 42;
    const tap = on && !pl.wasOn;
    pl.rest = on;
@@ -1988,6 +2085,7 @@ input[type="range"]::-moz-range-thumb{
   const atDoor = !dr.fakeOpen && L.armed && dr.open > 0.72 && L.turn <= 0 &&
    abs(dr.x - dr.targetX) < 12 &&
    abs(P.x - dr.x) < 30 && abs(P.y - dr.y) < 16 && !!P.on;
+  if(atDoor && room.events?.[L.beat]?.[0]==='threshold'){roomBeat();return;}
   if (atDoor) passDoor();
  }
 
@@ -2268,6 +2366,8 @@ input[type="range"]::-moz-range-thumb{
   drawExitDoor();
   for (const pl of L.plates) drawPlate(pl);
 
+  if(L.wave){const x=pulseX();rect(x-29,L.wave.y-6,58,7,'#c23629');drawSpikes(x-28,L.wave.y-6,56,4,26);}
+  if(L.lid){const {x,to,y}=L.lid;rect(x,94,to-x,y-94,black);rect(x,y-5,to-x,5,'#99443a')}
   // Pop spikes
   for (const ps of L.popSpikes) {
    if (ps.popped && ps.hNow > 1) {
@@ -2282,12 +2382,16 @@ input[type="range"]::-moz-range-thumb{
 
   // Chaser spiked wall!
   if (L.chaser && L.chaser.active) {
-   const cx = L.chaser.x;
+   c.save();
+   const right=L.chaser.speed<0;
+   if(right){c.translate(W,0);c.scale(-1,1)}
+   const cx=right?W-L.chaser.x:L.chaser.x;
    rect(0, 90, cx, 620, '#121413');
    rect(cx - 8, 90, 8, 620, '#782e29');
    for (let sy = 110; sy < 690; sy += 30) {
     poly([cx, sy, cx + 18, sy + 13, cx, sy + 26], '#1c1f1d');
    }
+   c.restore();
   }
 
   if (L.countdown > 0) meter(L.door.x, L.door.y - 147, 94, L.countdown / (L.plates[0]?.timerSec || 4));
@@ -2680,6 +2784,7 @@ input[type="range"]::-moz-range-thumb{
   }
   requestAnimationFrame(frame);
  }
+
 
 
  boot();
