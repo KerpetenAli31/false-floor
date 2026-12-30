@@ -2,7 +2,7 @@
 
 **[Oyna](https://kerpetenali31.github.io/false-floor/)**
 
-False Floor, 5 kısımda toplam 100 bölüm sunan bir **2D trol platform oyunudur**.
+False Floor, 6 kısım ve 120 bölümden oluşan bir **2D trol platform oyunudur**.
 
 ![False Floor ana menüsü](screenshots/menu.jpg)
 
@@ -15,13 +15,12 @@ False Floor, 5 kısımda toplam 100 bölüm sunan bir **2D trol platform oyunudu
 | III · Ters Köşe | 41–60 |
 | IV · Yersen | 61–80 |
 | V · Son Şaka | 81–100 |
+| VI · Nice Try | 101–120 |
 
-![İlk kısımda iki kırmızı plaka ve tek kapı](screenshots/pc.jpg)
+![Nice Try kısmında sarkaçlı testerenin üzerinden atlarken](screenshots/pc.jpg)
 
-## Kontroller
-
-**PC** · A ve D veya ok tuşlarıyla yürü. Boşluk, W veya ↑ ile zıpla. R odayı yeniden başlatır, Esc duraklatır.
-
-**Mobil** · Telefonu yatay tut. Soldaki oklarla yürü, sağdaki ↑ düğmesiyle zıpla. Koşarken ikinci parmağınla zıplayabilirsin.
+## Klasik sürüm
 
 [Klasik sürüm (trol olmayan)](https://kerpetenali31.github.io/false-floor/klasik/)
+
+Klasik sürümde 5 kısım ve 100 bölüm var. Kapıyı açmak için odadaki bulmacaları çözmen gerekiyor. Bazen bir lambayı yakman, bazen de asılı bir platformu yerine taşıman yeterli. Takıldığında ipucu alabilir veya çözümü görebilirsin.
