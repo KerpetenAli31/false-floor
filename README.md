@@ -8,7 +8,7 @@ False Floor, PC ve mobil tarayıcılarda oynanan bir **2D trol platform oyunu**.
 
 ## 5 kısım, 100 bölüm
 
-Her kısımda 20 kısa oda var. İlk odalarda tek bir numara görürsün. Dördüncü kısımda tuzaklar ikişer, finalde üçer aşamada devreye girer. Bölüm sırası herkes için aynı. Tuzaklar her denemede aynı kurallarla çalışır. Ölünce oda hemen başa döner.
+Her kısımda 20 kısa oda var. İlk odalarda plakanın yeri ve platformların hareketi değişir. Dördüncü kısımda tuzaklar ikişer, finalde üçer aşamada devreye girer. Bölüm sırası herkes için aynı. Testereler ve dikenli dalgalar geri döner. Presler tekrar iner. Tuzaklar her denemede aynı kurallarla çalışır. Ölünce oda hemen başa döner.
 
 | Kısım | Bölümler |
 | --- | --- |
@@ -28,11 +28,17 @@ Her kısımda 20 kısa oda var. İlk odalarda tek bir numara görürsün. Dörd�
 
 ![Son Şaka kısmında mobil kontroller](screenshots/mobil.jpg)
 
-Oyun Türkçe veya İngilizce açılır. Ayarlar menüsünden dili değiştirebilir, müzik ve efekt sesini 5’er puanlık adımlarla ayarlayabilirsin. Tuş ve yazı boyutunu değiştirebilir, ekran sarsıntısını kapatabilirsin. İlerleme aynı cihaz ve tarayıcıda otomatik kaydedilir. İki sürümün kayıtları ayrıdır.
+## Kostümler ve ayarlar
+
+Ana menüden ya da oyunu duraklatıp **Kostümler** seçeneğinden Gölge, Madenci, Hayalet, Gezgin, Sağanak ve Dedektif arasında geçiş yapabilirsin. Kostüm seçimin kaydedilir. Tüm karakterlerin hareket hızı ve çarpışma alanı aynıdır.
+
+![Kostüm seçimi](screenshots/kostumler.jpg)
+
+Her iki sürümde Türkçe ve İngilizce desteği var. Ayarlar menüsünden dili değiştirebilir, ses efektlerini 5’er puanlık adımlarla ayarlayabilirsin. Tuş ve yazı boyutunu değiştirebilir, ekran sarsıntısını kapatabilirsin. İlerleme aynı cihaz ve tarayıcıda otomatik kaydedilir. İki sürümün kayıtları ayrıdır.
 
 ## Klasik sürüm
 
-Önceki bulmacalı oyunu oynamak için [Klasik sürüm (trol olmayan)](https://kerpetenali31.github.io/false-floor/klasik/) bağlantısını kullan. Bu sürümde bazı nesnelerle fare veya dokunmatik ekran üzerinden etkileşebilirsin.
+Önceki bulmacalı oyunu oynamak için [Klasik sürüm (trol olmayan)](https://kerpetenali31.github.io/false-floor/klasik/) bağlantısını kullan. Klasik sürümde kostüm seçimi yok. Oda adları, ipuçları ve çözümler seçtiğin dilde görünür. Bazı nesnelerle fare veya dokunmatik ekran üzerinden etkileşebilirsin.
 
 ## Çevrimdışı oyna
 

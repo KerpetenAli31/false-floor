@@ -212,7 +212,7 @@ input[type=range]{width:100%;margin:0;accent-color:#d75047;cursor:pointer;height
 
 @media (pointer:coarse) and (orientation:landscape){#homeActions{font-size:1.2em;gap:0;top:44.6%}#homeActions button{padding:.145em 1.3em .145em 1.3em}#homeStats{bottom:3.2%}#homeActions small{font-size:.55em} #panel{max-height:96dvh} #brand{font-size:calc(1em * min(var(--font,1),1.15))} #chapterName{font-size:.86em} #homeTools{gap:.65em} }
 @media (max-width:700px) and (orientation:landscape){#brand>span{font-size:1.02em}#brand{gap:.3em}#skull{padding-left:.5em}}
-</style>
+.localeSetting{grid-column:1/-1;display:flex;align-items:center;gap:.4em;padding-bottom:.3em;border-bottom:1px solid #ffffff18;color:#dedfd7;font:1em I}.localeSetting strong{margin-right:auto;font-weight:500}#preferences .localeSetting button{display:block;min-height:2.35em;background:#171b19;border:1px solid #505451;text-align:center;padding:.28em .85em}#preferences .localeSetting button[aria-pressed=true]{background:#bf382d;color:white;border-color:#fa5544} #preferences input{accent-color:#df4334}</style>
 </head>
 <body>
 <div id="rotate">Oynamak için telefonu yatay çevir</div>
@@ -226,7 +226,7 @@ input[type=range]{width:100%;margin:0;accent-color:#d75047;cursor:pointer;height
   <button id="help" aria-label="İpucu" title="İpucu (H)"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M10 18C10 14 5.7 13 5.7 8.7A7.3 7.3 0 1 1 20.3 8.7C20.3 13 16 14 16 18ZM10 21H16M12 24H14"/></svg></button>
   <button id="reset" aria-label="Bölümü yeniden başlat" title="Baştan (R)"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9A9.5 9.5 0 1 1 4 16M4 3V9.5H10.5"/></svg></button>
   <button id="volume" aria-label="Ses" title="Ses (M)"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10V16H6L12 21V5L6 10Z"/><path id="soundPath"/></svg></button>
-  <button id="full" aria-label="Tam ekran" title="Tam ekran (F)"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10V3H10M16 3H23V10M23 16V23H16M10 23H3V16"/></svg></button>
+  <button id="settingsBtn" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h4m5 0h10M3.5 13H15m5 0h2.5M3.5 20h2m5 0h12"/><circle cx="10" cy="6" r="2.5"/><circle cx="17.5" cy="13" r="2.5"/><circle cx="8" cy="20" r="2.5"/></svg></button><button id="full" aria-label="Tam ekran" title="Tam ekran (F)"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10V3H10M16 3H23V10M23 16V23H16M10 23H3V16"/></svg></button>
   <button id="menu" aria-label="Duraklat ve bölümleri göster" title="Duraklat (Esc)"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M6 4H10V22H6ZM16 4H20V22H16Z"/></svg></button>
   </nav>
  </header>
@@ -241,7 +241,7 @@ input[type=range]{width:100%;margin:0;accent-color:#d75047;cursor:pointer;height
   <button id="again">Yeni oyun</button>
  </div>
  <div id="homeStats"><span id="completed"></span><div id="segments"></div></div>
- <nav id="homeTools"><button id="homeAudio" aria-label="Ses" title="Ses (M)"></button><button id="homeFull" aria-label="Tam ekran" title="Tam ekran (F)"></button></nav>
+ <nav id="homeTools"><button id="homeAudio" aria-label="Ses" title="Ses (M)"></button><button id="homeGear" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h4m5 0h10M3.5 13H15m5 0h2.5M3.5 20h2m5 0h12"/><circle cx="10" cy="6" r="2.5"/><circle cx="17.5" cy="13" r="2.5"/><circle cx="8" cy="20" r="2.5"/></svg></button><button id="homeFull" aria-label="Tam ekran" title="Tam ekran (F)"></button></nav>
 </section>
  <div id="overlay" hidden>
   <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
@@ -281,6 +281,8 @@ THE SOFTWARE.
 (async()=>{
 const $=id=>document.getElementById(id);
 await Promise.all([document.fonts.load('600 88px O'),document.fonts.load('16px I')]);
+const uiEnglish={"False Floor — 100 odalı iki boyutlu platform bulmacası":"False Floor — 100-room puzzle platformer","Ölüm sayısı":"Deaths","Oyun araçları":"Game controls","İpucu":"Hint","İpucu (H)":"Hint (H)","Bölümü yeniden başlat":"Restart level","Baştan (R)":"Restart (R)","Ses":"Sound","Ses (M)":"Sound (M)","Sesi aç":"Unmute","Sesi kapat":"Mute","Ayarlar":"Settings","Tam ekran":"Full screen","Tam ekran (F)":"Full screen (F)","Duraklat ve bölümleri göster":"Pause and show levels","Duraklat (Esc)":"Pause (Esc)","Sol":"Left","Sağ":"Right","Zıpla":"Jump","Yürü":"Walk","Baştan":"Restart","Ana menü":"Main menu","Başla":"Start","Bölümler":"Levels","Kontroller":"Controls","Yeni oyun":"New game","Kapat":"Close","Devam et":"Continue","Duraklatıldı":"Paused","Efektler":"Effects","Adım ve iniş":"Footsteps","Yağmur":"Rain","Sessiz mod":"Mute","Ekran tuşları":"Touch controls","Tuş boyutu":"Button size","Yazı boyutu":"Text size","Ekran sarsıntısı":"Screen shake","Açık":"On","Kapalı":"Off","Geri":"Back","Bölüm kaydın ve ölüm sayacın sıfırlanacak.":"Your level progress and death count will be reset.","Vazgeç":"Cancel","Sıfırla ve başla":"Reset and start","Sonraki kısım":"Next part","Son kapı açıldı.":"The final door is open.","Eksikleri tamamla":"Play remaining levels","Tekrar oyna":"Play again","Dil":"Language"," / 100 tamamlandı    ·    ":" / 100 completed    ·    "," tamamlandı":" cleared"," bölüm tamamlandı.":" levels completed.","\nToplam ölüm   ":"\nTotal deaths   ","Döngü kırıldı.":"The loop is broken.","Beş kısım. Yüz eşik.":"Five parts. One hundred thresholds.","Kilitli.":"Locked.","Son eşik.":"Final threshold.","Bir kapı daha.":"One more door.","İz hâlâ burada.":"The trace remains.","Dokun":"Tap","Oynamak için telefonu yatay çevir":"Turn your phone sideways to play","Varsayılanlar":"Defaults","İz oynatılıyor.":"Replaying your trace.","Kilit sıfırlanmadı.":"The lock is still open.","Geçiş açıldı.":"Passage open.","Son geçiş.":"Last crossing.","Geri dön.":"Turn back.","Bir kez daha.":"Once more.","Fren kilitlendi.":"Brake engaged.","Kayıt sürüyor…":"Recording…","Tam ekran için F11":"Press F11 for full screen","Tarayıcının tam ekran seçeneğini kullan.":"Use your browser’s full screen option.","Önceki bölümü tamamla":"Complete the previous level"," · tamamlandı":" · completed","İpucuna dön":"Back to hint","Çözümü göster":"Show solution","Bir ipucu bazen kilidi ":"Sometimes a hint unlocks the ","açar":"door","Dökümhane":"Foundry","Sağanak":"Downpour","Ayaz":"Frost","Günışığı":"Daylight","Küller":"Ashes","Oklarla yürü, yukarı okla zıpla. Aynı anda iki parmağını kullanabilirsin.\n\nLambalara dokun. Tutma işareti olan platformları sürükle. Sağ üstte ipucu, yeniden başlatma, ses, tam ekran ve duraklatma var.\n\nAyarlar’dan tuş boyutunu ve yerleşimini değiştirebilirsin.":"Use the arrows to walk and the up arrow to jump. You can use two fingers at once.\n\nTap lamps and drag platforms with handles. Use the top right buttons for hints, restart, sound, settings, full screen and pause.\n\nAdjust the button size in Settings.","A D  /  ← →     Yürü\nSpace  /  W  /  ↑     Zıpla\nR     Yeniden başlat    ·    H     İpucu\nM     Ses    ·    F     Tam ekran\nEsc  /  P     Duraklat\n\nLambalara tıkla. Tutma işareti olan platformları sürükle. Dokunmatik tuşlar Ayarlar’dan açılabilir.":"A D  /  ← →     Walk\nSpace  /  W  /  ↑     Jump\nR     Restart    ·    H     Hint\nM     Sound    ·    F     Full screen\nEsc  /  P     Pause\n\nClick lamps and drag platforms with handles. Enable touch controls in Settings."," / 100 bölüm tamamlandı.":" / 100 levels completed."};
+const tx=k=>data.lang==='en'?(uiEnglish[k]??k):k;
 const names=`Mesai|Vuruş|Sapma|Denge|Vade|Temas|Bekçi|Mesafe|Kademe|Kör Nokta
 Nöbet|Çatı|Sınır Taşı|Eğim|Taban|Yük|Dizi|Tanık|Askı|Salınım
 Rıhtım|Gecikme|Yankı|Kayıp|Boşluk|Silüet|Faz|Kutup|Gece Mesaisi|Ring
@@ -418,11 +420,11 @@ const paid=keep&&n===24&&(old.bridge||(old.armed&&reason==='death'&&old.cause===
  grace=.096;release();message();
  classicSetup();
  syncHUD();
- if(n===26&&storedPath)message('İz oynatılıyor.');
+ if(n===26&&storedPath)message(tx('İz oynatılıyor.'));
  game.style.cursor='default';
- if(retained)message('Kilit sıfırlanmadı.');
- if(paid)message('Geçiş açıldı.');
- if(n===30&&finalStep===2)message('Son geçiş.');
+ if(retained)message(tx('Kilit sıfırlanmadı.'));
+ if(paid)message(tx('Geçiş açıldı.'));
+ if(n===30&&finalStep===2)message(tx('Son geçiş.'));
  $('death').textContent=data.deaths;data.current=level;save();
 }
 function gateReady(){
@@ -435,7 +437,7 @@ function classicPass(){
   L.phase++;L.left=L.phase===1;L.hidePlate=L.left;L.open=0;L.slab=L.left;L.rest=false;
   L.turn=.3;L.armed=L.left;L.air=0;release();P.vx=0;
   P.x=L.left?1232:176;P.face=L.left?-1:1;noise('close');
-  message(L.left?'Geri dön.':'Bir kez daha.',2.2);return
+  message(L.left?tx('Geri dön.'):tx('Bir kez daha.'),2.2);return
  }
  finishLevel()}
 function flipGravity(to){
@@ -461,7 +463,7 @@ function tickPlatform(dt){
   if(L.armed){L.stage+=dt;L.by=512+118*cos(2.32*L.stage)}
  }else if(level===19&&L.armed&&!L.ready){
   
-  if(L.by>=433){L.by=453;L.ready=true;noise('relay');message('Fren kilitlendi.',1.5)}
+  if(L.by>=433){L.by=453;L.ready=true;noise('relay');message(tx('Fren kilitlendi.'),1.5)}
  }else if((level===16||level===29)&&L.breakTime>0){
   L.breakTime-=dt;
   if(L.breakTime<=0){L.broke=true;L.slab=false;noise('crack')}
@@ -608,14 +610,14 @@ case 24:
    const on=L.ghost&&L.ghost.on==='deck'&&abs(L.ghost.x-550)<43;
    if(on)L.charge=.12;else L.charge=max(0,L.charge-dt);
    arm(L.charge>0);L.rest=on
-  }else if(b&&!L.recorded){L.recorded=true;message('Kayıt sürüyor…',2.3)}
+  }else if(b&&!L.recorded){L.recorded=true;message(tx('Kayıt sürüyor…'),2.3)}
   break
  }
  case 27:
   if(tap&&!L.ready){L.ready=true;message('0   /   1',1.4)}
   break;
  case 28:
-  if(tap&&!L.armed){arm();L.slab=true;message('Dokun',1.2)}
+  if(tap&&!L.armed){arm();L.slab=true;message(tx('Dokun'),1.2)}
   break;
  default:if(level>30)classicSignals(dt,tap,b);else if(tap)arm()
  }
@@ -649,7 +651,7 @@ function classicStep(){
  const at=L.left?P.on==='floor'&&abs(P.x-123)<34:P.on===(L.invertExit?'roof':'exit')&&abs(P.x-1263)<36;
  if(at&&L.open>.78&&gateReady()&&L.turn<=0)classicPass();
  else if(at&&!gateReady()&&L.t>1.6&&!L.hitFloor){
-  L.hitFloor=true;noise('close');message('Kilitli.',1.55)
+  L.hitFloor=true;noise('close');message(tx('Kilitli.'),1.55)
  }
 }
 function wallSwitch(x,y,active){
@@ -767,7 +769,7 @@ function vignette(){if(L.fade>0)rect(0,0,W,H,'rgba(7,8,8,'+lim(L.fade)+')')
  halo(x,254,211,'#edebe148');
  text(num(level),x,217,'600 109px O',L.dark?ivory:'#242623',2);
  line(x-24,287,x+24,287,'#454741',1.7);
- text(rooms[level-1][0].toLocaleUpperCase('tr'),x,317,'500 '+Math.round(23*(D<1?data.fontSize/84:1))+'px O',L.dark?ivory:'#282a26',4);
+ text(rooms[level-1][0].toLocaleUpperCase(data.lang),x,317,'500 '+Math.round(23*(D<1?data.fontSize/84:1))+'px O',L.dark?ivory:'#282a26',4);
  c.restore()
 }
 
@@ -1431,11 +1433,26 @@ const hints={
  restart:['Kilit bilerek başa döndüğünü hatırlıyor.','Plakaya bir kez bas. Ölmeden, üstteki dairesel oka dokun veya R ile odayı yeniden başlat.'],
  final:['Burası tanıdık. Çıkış birden fazla kez yer değiştirebilir.','Plakaya bas ve kapıdan geç. Başlangıca dön, ikinci kapıya gir. Son kez plakaya basıp uçurumu çift zıplamayla aş. Son kapıdaki kırmızı lambaya dokun.']
 };
+const titlesEN=["Overtime","Impact","Deviation","Balance","Deadline","Contact","Watchman","Distance","Step","Blind Spot","Night Watch","Rooftop","Boundary Stone","Slope","Underside","Load","Sequence","Witness","Suspension","Swing","Pier","Delay","Echo","Loss","Void","Silhouette","Phase","Polarity","Night Shift","Circuit","Interval","Signal","Line","Dial","Seal","Platform","Footnote","Junction","Pressure","Last Stop","Border","Shore","Section","Passage","Tower","Crack","Valley","Sediment","Altitude","Depth","Machine","Mass","Trail","Horizon","Shipyard","Lost Hour","Corner","Hillside","Below the Peak","Shelter","Solstice","Courtyard","Arch","Porch","Ivy","Grove","Landing","Afternoon","Range","Cellar","Canopy","Sprout","Viaduct","Crossing","Twilight","Jetty","Terrace","Stillness","Last Harvest","Orbit","Mould","Wedge","Gear","Ember","Sled","Casting","Spark","Outage","Tunnel","Rust","Fork","Cycle","Remnant","Boiler","Hum","Switch","Pendulum","Perimeter","Closing Time","Homecoming"];
+const firstEN=[["The plate matches the light over the door.","Step on the red plate. Use the suspended platform to reach the door on the right."],["Is once enough?","Step on the plate, jump straight up and land on it again."],["Someone crossed the wires.","Press left to walk right and right to walk left. Activate the plate and head for the door."],["You need a heavier load.","Jump to the left of the crate. Push it onto the plate and stop. Jump over the crate. If you overshoot, push it back from the other side."],["The lock only stays open briefly.","You have 3.8 seconds after leaving the plate. Run to the edge and jump to the hanging platform, then to the door."],["That little switch is out of reach.","Click or tap the red switch in the air, then go to the door."],["Some machines only weigh a still load.","Stand on the red plate. Release all controls for three seconds."],["There is no platform. You still have a jump left.","Use the plate to enable a double jump. Jump from the edge and jump again at the peak."],["Follow the cables.","Press the plate, board the lift at the bottom and jump towards the door at the top."],["The room is darker but the distances are familiar.","The plate lights the room briefly. Jump from the middle ledge to the suspended platform and on to the door."],["Even red lights take breaks.","Press the plate. Jump when the first beam goes out. Wait for the second beam to go dark before crossing."],["You can jump even when falling upwards.","Step on the plate and walk on the ceiling. Jump upside down over the spikes to reach the upper door."],["Is the exit still ahead?","Press the plate, then return to the start. The door is there now."],["Sometimes braking means going backwards.","Press the opposite direction early on the ice. Stop briefly on the plate, then jump to the suspended platform and the door."],["Is stepping on it the only option?","Take the lower route. Jump straight up beneath the plate to strike it from below."],["The second surface cannot carry you for long.","Activate the plate. Jump forward as soon as you land on the suspended platform. Restart if it collapses."],["The stripes show the order.","Press the upper plate with two stripes, the lower one with one stripe, then the upper plate again."],["A switch hides while you move.","Stand still to reveal a switch near the lamp. Click or tap it. The floor plate locks the door."],["You control the pulley this time.","Activate the plate. Drag the suspended platform down."],["The moment your feet leave the plate matters.","Stand on the plate. Jump when the needle enters the centre zone. Land on the plate to try again."],["Watch the load approach.","Press the plate, board the moving platform as it approaches and jump off near the far edge."],["The lock is slow to click.","Press the plate and wait for the lock to open before crossing."],["Your weight holds the lock shut.","Press the plate, then step off it. Head to the door when the lock opens."],["Leave a trace. A mistake might help.","Step on the plate and fall onto the spikes. They turn into a bridge when you respawn."],["You do not have to land between jumps.","Press the plate for midair jumps. Jump repeatedly across the gap and avoid the ceiling spikes."],["What if your last attempt could come along?","Stay on the plate for four seconds, then use the restart arrow. Reach the door while your shadow holds the plate."],["Each jump toggles the power.","After pressing the plate, the first jump enables the platform and the second disables it. Jump again in front of the door."],["It is safe between the beams. Try tapping the room.","Press the plate and tap the room to reach the ceiling. Stop between the beams and tap again to land."],["Weight, timing and a crack. All familiar.","Push the crate onto the plate. When the first beam goes dark, jump to the suspended platform and immediately leap to the exit."],["Three trips. Turn back when the door closes behind you.","Step on the plate and enter the right door. Go back to the left door. Press the plate again and double jump to the right door."],["The room needs a break too.","Press the plate, pause using the button at the top right, then resume."],["The door light responds too.","Press the plate. Tap the red light above the door twice in quick succession."],["Secure the platform before it vanishes.","Press the plate and tap the red circle on the suspended platform. Cross it."],["There is a colour the needle has missed.","Press the plate. Tap either side of the dial to aim the needle at the red dot on top."],["How many digits fit in that box?","Press the plate. Drag the large level number into the empty box beside the door."],["Remember to look behind you.","Press the plate and approach the door. Retrace your steps when it moves."],["Read this line again after pressing the plate.","Press the plate. Reopen the hint and tap the underlined word."],["Your approach matters.","Press the plate, walk past the door and enter it from the other side."],["Do not let go too soon.","Press the plate, then hold the red circle until it turns white."],["The signals come in order.","Press the plate. Tap the circle near the start, then the one near the door. Cross when the beam goes out."]];
+const hintsEN={"retreat":["The door might move.","After pressing the plate, approach the exit. Turn back when it moves to the middle ledge."],"backdoor":["You can walk past the door.","Activate the plate, pass the door and walk back into it."],"leftonly":["Approach from the other side.","Walk past the plate. Step on it as you walk back from the door."],"decoy":["Do not trust the first signal.","Tap the light. Tap it again at its new position."],"plate":["The red plate controls the door.","Press the plate and head for the exit when the door light turns white."],"twice":["The first touch wakes the lock.","Press the plate. Jump and land on it again."],"reverse":["Directions are reversed here.","Use left to move right and right to move left. Press the plate and clear the spikes."],"box":["Can you leave some weight behind?","Push the crate onto the plate and stop. Jump over it. If you pushed too far, push back from the other side."],"timer":["The white light fades.","You have 5.5 seconds after leaving the plate. Press it again if you run out of time."],"tap":["Your finger can reach further.","Tap or click the red wall light. Go to the door."],"still":["The lock responds to a steady weight.","Stand on the plate, release all movement controls and wait three seconds."],"double":["Your second jump can start in the air.","Activate the plate. Run off the edge with a jump and jump again at the peak."],"dark":["Study the floor before the lights go out.","The plate briefly lights up the room. Memorise the route and head to the door."],"avoid":["Whose side is the plate on?","The door is open. Avoid the plate. If you stepped on it, use the restart arrow."],"pause":["The whole room needs to stop.","Step on the plate and pause using the top right button. Resume to find the door open."],"home":["Your door is on the upper route.","Reach the far plate through the underpass. Climb back along the upper ledges to the door near the start."],"under":["The button has two sides.","Walk under the plate and jump to hit it with your head."],"order":["The first one you see comes last.","Press the plate with two lines first. Come back for the one with a single line."],"secret":["Something appears when you stand still.","Stand still somewhere safe. Tap or click the wall light when it appears."],"drag":["The yellow stripes mark a handle.","Grab the middle of the suspended platform. Drag it down to the dashed line and release it."],"timing":["Lift your feet when the needle is centred.","Wait on the plate. Jump when the needle reaches the white zone. Step back on to retry."],"pair":["One plate is not enough.","Press both plates in any order."],"touch2":["Reach for two red lights.","Tap or click both wall lights in any order."],"changes":["The mark on the moving platform is a button.","Tap the centre to stop the platform. Press the plate. Tap the centre again to resume movement."],"switch":["The red lamp hides a missing piece.","Tap the wall light to reveal the bridge, then reach the door."],"dry":["Do not linger in the water.","Press the plate and use the ledges to stay ahead of the rising water."],"mute":["The plate listens for silence.","Press the plate, then mute the sound with the speaker button. If already muted, just press the plate. You can restore sound once the door opens."],"repeat":["Visit the same spot again.","Press the plate, reach the white diamond, then come back and press the plate again."],"lights":["Read the lights from left to right.","Tap the three lamps from left to right across the screen. A mistake resets the sequence."],"stoptime":["The machines stop when you do.","Press the plate. Platforms and hazards freeze when you stop moving horizontally. Time your jump."],"trio":["Did you leave a trace below?","Activate the lower plate, then the far plate, then the upper plate. Return along the upper path."],"restart":["The lock remembers an intentional restart.","Press the plate once. Restart without dying using the circular arrow or R."],"final":["The exit may move several times.","Press the plate and go through the door. Return to the start and enter the second door. Press the plate again and double jump across the gap. Tap the red lamp on the last door."]};
+function laterEnglish(name,r,p,m){
+ let [h,a]=hintsEN[r];
+ if(['tap','touch2','lights','secret','switch','drag','decoy'].includes(r))a='Press the red plate first. '+a;
+ if(m.includes('ambush'))a+=' Jump over the spikes that appear near the end.';
+ if(m.includes('snap'))a+=r==='pair'?' Tap the loose light when the door closes.':r==='restart'?' Wait one second at the door when it closes.':p==='belt'?' Take a step back when the door closes.':' Jump in front of the door after it closes.';
+ if(p==='nest')a+=' Use the spring at the end of the lower path and return along the upper path.';
+ else if(['spring','canopy','garden','high'].includes(p))a+=' The yellow spring launches you automatically.';
+ else if(p==='ride'||p==='ferry')a+=' Board the raft as it approaches and jump off near the other side.';
+ else if(m.includes('frost'))a+=' Run under the icicles before they fall.';
+ else if(p==='return'||p==='loop')a+=' The exit is up high near the start.';
+ return [name,h,a,r,p,m]
+}
 function roomBook(){
  if(!Number.isInteger(data.seed))data.seed=Math.floor(Math.random()*2147483647);
- let z=data.seed;const order=oldBook.map((o,i)=>{
- const newOne=classicBook[i-20];return [names[i],newOne?.[0]||'classic','','',newOne?.[1]||o[1],newOne?.[2]||o[2]]
- }).concat(chapters.map((a,i)=>[names[i+40],...a.slice(1)]));
+ const list=data.lang==='en'?titlesEN:names;let z=data.seed;const order=oldBook.map((o,i)=>{
+ const newOne=classicBook[i-20];if(data.lang==="en")return [list[i],newOne?.[0]||"classic","","",...firstEN[i]];return [names[i],newOne?.[0]||'classic','','',newOne?.[1]||o[1],newOne?.[2]||o[2]]
+ }).concat(chapters.map((a,i)=>[list[i+40],...a.slice(1)]));
  for(const [first,last] of [[31,33],[48,51],[68,72],[84,87],[95,97]]){
   z=(Math.imul(z,1664525)+1013904223)>>>0;
   const target=first-1+z%(last-first+1);
@@ -1443,6 +1460,7 @@ function roomBook(){
  }
  return order.map(([name,r,p,m,h0,a0],i)=>{
   if(i<40)return [name,h0,a0,r,p,m];
+  if(data.lang==='en')return laterEnglish(name,r,p,m);
   let [h,a]=hints[r];
   if(['tap','touch2','lights','secret','switch','drag','decoy'].includes(r))a='Önce kırmızı plakayı etkinleştir. '+a;
   if(r==='dark')h='Işıklar sönmeden zemini gözden geçir.';
@@ -1597,12 +1615,40 @@ function buildRoom(n,rule,plan,mods){
  return {decks,hazards,pads,lamps,start,end,gate,rule,plan,mods:mods.split(',')}
 }
 const saveKey='false-floor.v1',DT=1/120;
-let data={current:1,done:[],access:1,deaths:0,muted:false,steps:58,music:24,effects:64,buttons:100,swap:false,assist:false,fontSize:100,shake:true,rain:36};
+let data={current:1,done:[],access:1,deaths:0,muted:false,steps:60,effects:65,buttons:100,swap:false,assist:false,fontSize:100,shake:true,rain:35};
 try{
  const s=JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem('esik.tek-oda.v1'));
  if(s&&Number.isInteger(s.current)&&Array.isArray(s.done))data={...data,...s}
 }catch{}
 const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{}};
+if(!['tr','en'].includes(data.lang))data.lang=/^tr(?:-|$)/i.test(navigator.language||'')?'tr':'en';
+delete data.music;
+for(const [k,f] of [['effects',65],['steps',60],['rain',35]])data[k]=Number.isFinite(data[k])?Math.round(lim(data[k],0,100)/5)*5:f;
+const originalParts=parts.map(p=>p.name);
+const langText=[];
+for(const el of document.querySelectorAll('#rotate,#browse,#settings,#guide,#again,#tips span')){
+ for(const node of el.childNodes)if(node.nodeType===3&&node.data.trim())langText.push([node,node.data]);
+}
+const langAttrs=[...document.querySelectorAll('[aria-label],[title]')].flatMap(el=>['title','aria-label'].filter(k=>el.hasAttribute(k)).map(k=>[el,k,el.getAttribute(k)]));
+function localize(){
+ document.documentElement.lang=data.lang;
+ document.title=data.lang==='tr'?'False Floor — Klasik':'False Floor — Classic';
+ parts.forEach((p,i)=>p.name=tx(originalParts[i]));
+ for(const [node,src] of langText)node.data=src.replace(src.trim(),tx(src.trim()));
+ for(const [el,k,v] of langAttrs)el.setAttribute(k,tx(v));
+ $('startLabel').textContent=tx(data.done.length||data.deaths||data.current!==1?'Devam et':'Başla');
+ rooms=roomBook();soundSymbol();syncHUD();message();
+}
+function langSetting(root){
+ const row=document.createElement('div');row.className='localeSetting';
+ const label=document.createElement('strong');label.textContent=tx('Dil');row.append(label);
+ for(const [key,name] of [['tr','Türkçe'],['en','English']]){
+  const b=document.createElement('button');b.type='button';b.lang=key;b.textContent=name;
+  b.setAttribute('aria-pressed',String(key===data.lang));
+  b.onclick=()=>{data.lang=key;localize();save();settings()};row.append(b)
+ }
+ root.append(row)
+}
 let rooms=roomBook(),level=lim(data.current,1,100),L,P,mirror=false,time=0,modal='',held=new Set(),touchKeys=new Map(),drag=null,toastTime=0,buffer=0,grace=0;
 const down=k=>held.has(k)||[...touchKeys.values()].includes(k);
 const goX=()=>((down('ArrowRight')||down('KeyD')?1:0)-(down('ArrowLeft')||down('KeyA')?1:0))*(mirror?-1:1)*(level===3||L.rule==='reverse'?-1:1);
@@ -1629,9 +1675,9 @@ function spawn(n,reason='new'){
  P={x:L.start,y:L.decks[0].y,vx:0,vy:0,on:L.decks[0],face:1,walk:0,low:false,up:false,extra:0};
  if(phase===1){L.end=154;L.gate=0;P.x=1250;P.on=L.decks[1];P.y=P.on.y;P.face=-1}
  grace=.11;release();message();syncHUD();
- if(phase===1)message('Bir kapı daha.');
- if(phase===2)message('Son eşik.');
- if(retained)message('İz hâlâ burada.');
+ if(phase===1)message(tx('Bir kapı daha.'));
+ if(phase===2)message(tx('Son eşik.'));
+ if(retained)message(tx('İz hâlâ burada.'));
  game.style.cursor='default';
  $('death').textContent=data.deaths;data.current=n;save();
  tickWorld(0)
@@ -1910,7 +1956,7 @@ function devices(){
   halo(x,y,91,on?'#ffffd2cb':'#f04c38a8');dot(x,y,34);dot(x,y,29,'#6a6d62');dot(x,y,26,'#181916');
   dot(x,y,19,on?'#fffbd4':'#df3028');dot(x-3,y-5,10,on?'#ffffeb':'#f5564b')
  }
- if(L.rule==='timer'&&L.armed)text(L.timer.toFixed(1).replace('.',','),L.end,L.decks[L.gate].y-197,'500 28px O','#fbf8eb');
+ if(L.rule==='timer'&&L.armed)text(L.timer.toFixed(1).replace('.',data.lang==='tr'?',':'.'),L.end,L.decks[L.gate].y-197,'500 28px O','#fbf8eb');
 }
 function renderRoom(){
  game.style.transform=data.shake&&time<shakeUntil?'translate('+Math.round(sin(time*170)*3)+'px,'+Math.round(cos(time*130)*2)+'px)':'';
@@ -1950,7 +1996,7 @@ function renderRoom(){
  c.save();c.shadowColor='#e2dfcd9f';c.shadowBlur=5;
  text(num(level),cx,ty,classicTitle?'600 103px O':'600 66px O',ink,2);
  line(cx-21,ty+(classicTitle?67:45),cx+21,ty+(classicTitle?67:45),ink,2);
- text(rooms[level-1][0].toLocaleUpperCase('tr'),cx,ty+(classicTitle?98:70),'500 '+Math.round(25*(D<1?data.fontSize/85:1))+'px O',ink,2.4);c.restore();
+ text(rooms[level-1][0].toLocaleUpperCase(data.lang),cx,ty+(classicTitle?98:70),'500 '+Math.round(25*(D<1?data.fontSize/85:1))+'px O',ink,2.4);c.restore();
  if(L.fade>0)rect(0,0,W,H,'rgba(7,8,8,'+lim(L.fade)+')')
 }
 // Ana menü için ayrı bir dış mekân. Sahneyle aynı çizim komutlarını kullanır.
@@ -2053,28 +2099,26 @@ function drawCover(dt){
  for(let i=44;i>=0;i--)trail.push(trail[i*2],trail[i*2+1]+8+sin(i*.12+t)*2);
  poly(trail,'#aa3027');c=display
 }
-// Web Audio: kuru adımlar, kısa oda yansımaları ve yavaş, özgün bir gece müziği.
-let ac,bus,master,air,scoreAt=0,bar=0,foot=0;
-function silent(){return data.muted||!(data.effects||data.music||data.steps)}
+// Web Audio effects
+let ac,bus,master,air,primedAudio=false,foot=0;
+function silent(){return data.muted||!(data.effects||data.steps||(currentTheme===1&&data.rain))}
 function mix(){
  if(!ac)return;
  const now=ac.currentTime;
  master.gain.setTargetAtTime(data.muted||document.hidden?0:.82,now,.024);
- for(let name of ['music','steps','effects','rain'])bus[name].gain.setTargetAtTime(data[name]*.01*(name==='rain'&&(currentTheme!==1||modal==='home')?0:1)*(name==='music'&&modal&&modal!=='settings'?.52:1),now,name==='rain'?.029:.06)
+ for(let name of ['steps','effects','rain'])bus[name].gain.setTargetAtTime(data[name]*.01*(name==='rain'&&(currentTheme!==1||modal==='home')?0:1),now,name==='rain'?.029:.06)
 }
-function wake(){
+function wake(gesture=false){
  if(!ac)try{
   ac=new (window.AudioContext||window.webkitAudioContext)();
   master=ac.createGain();master.gain.value=0;const limiter=ac.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=5;master.connect(limiter);limiter.connect(ac.destination);
-  bus={};for(const name of ['steps','effects','music','rain']){const g=ac.createGain();g.gain.value=0;g.connect(master);bus[name]=g}
-  const delay=ac.createDelay(1),echo=ac.createGain(),soft=ac.createBiquadFilter();
-  delay.delayTime.value=.47;echo.gain.value=.27;soft.frequency.value=1380;
-  bus.music.connect(delay);delay.connect(soft);soft.connect(echo);echo.connect(master);echo.connect(delay);
+  bus={};for(const name of ['steps','effects','rain']){const g=ac.createGain();g.gain.value=0;g.connect(master);bus[name]=g}
+
   air=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
   const a=air.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-  rainBed();mix();score();setInterval(score,420)
+  rainBed();mix();
  }catch{ac=null;return}
- if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{})
+ const locked=ac.state==='suspended'||ac.state==='interrupted';if(locked)ac.resume().catch(()=>{primedAudio=false});if(gesture&&(!primedAudio||locked)){const src=ac.createBufferSource();src.buffer=ac.createBuffer(1,32,ac.sampleRate);src.connect(ac.destination);src.onended=()=>src.disconnect();src.start(0);primedAudio=true}
 }
 function tone(channel,start,hz,to,dur,vol,shape='sine',attack=.008){
  const t=ac.currentTime+start,g=ac.createGain();let src,out;
@@ -2116,33 +2160,14 @@ function noise(type,scale=1){
   if(high){fx(.08,98,72,.26,.14);fx(.06,990,130,.35,.15,'dust',.04)}
  }
 }
-function score(){
- if(!ac||ac.state!=='running'||document.hidden||data.muted||!data.music)return;
- const now=ac.currentTime;
- if(scoreAt<now)scoreAt=now+.08;
- if(scoreAt>now+.72)return;
- const ch=currentTheme,i=bar++%12,beat=[5.4,4.9,6.3,5.8,5.5][ch];
- const root=[38,38,34,36,38,33,31,34,38,41,36,33][i]+[0,-2,3,5,0][ch];
- const f=m=>440*2**((m-69)/12);
- const note=(delay,m,dur,v,a=1.4,w='sine')=>{let hz=f(m);tone('music',scoreAt-now+delay,hz,hz*.9987,dur,v,w,a)};
- note(0,root,beat*1.98,.129,1.8);
- note(.12,root+12,beat*1.8,.055,1.7,'triangle');
- note(.43,root+19,beat*1.34,.072,1.8);
- if(i%3!==1)note(1.3,root+([34,41,36,31].includes(root-[0,-2,3,5,0][ch])?28:27),beat,.043,.87);
- const drops=[[31,36],[26],[31],[],[39,38],[31],[34,36],[],[27],[31,26],[],[36,27]];
- drops[i].forEach((off,j)=>{
-  const m=root+off+(ch===2?12:0),d=.65+j*2.1;
-  note(d,m,4.6,.076,.037);note(d,m+12,1.91,.017,.018)
- });
- scoreAt+=beat
-}
+for(const type of ['pointerdown','touchstart','touchend','keydown','click'])window.addEventListener(type,()=>{if(!document.hidden)wake(true)},{capture:true,passive:true});
 function soundSymbol(){
  $('soundPath').setAttribute('d',silent()?'M16 9L23 17M23 9L16 17':'M16 8Q21 13 16 18M20 4Q28 13 20 22');
- for(const id of ['homeAudio','volume'])$(id).setAttribute('aria-label',silent()?'Sesi aç':'Sesi kapat');
+ for(const id of ['homeAudio','volume'])$(id).setAttribute('aria-label',silent()?tx('Sesi aç'):tx('Sesi kapat'));
  $('homeAudio').innerHTML=$('volume').innerHTML
 }
 function mute(){
- if(!(data.music||data.effects||data.steps))Object.assign(data,{steps:58,music:24,effects:64,muted:false});
+ if(!(data.effects||data.steps||(currentTheme===1&&data.rain)))Object.assign(data,{steps:60,effects:65,muted:false});
  else data.muted=!data.muted;
  wake();mix();soundSymbol();if(!modal||modal==='settings'&&!homeOpen)meta('mute');noise('tick');save()
 }
@@ -2178,8 +2203,8 @@ function full(automatic=false){
   if(automatic)return;
   manualExit=true;document.exitFullscreen().catch(()=>{manualExit=false})
  }else if(document.documentElement.requestFullscreen){
-  document.documentElement.requestFullscreen().catch(()=>{if(!modal&&!automatic)message('Tam ekran için F11')})
- }else if(!modal&&!automatic)message('Tarayıcının tam ekran seçeneğini kullan.')
+  document.documentElement.requestFullscreen().catch(()=>{if(!modal&&!automatic)message(tx('Tam ekran için F11'))})
+ }else if(!modal&&!automatic)message(tx('Tarayıcının tam ekran seçeneğini kullan.'))
 }
 document.addEventListener('fullscreenchange',()=>{
  const now=!!document.fullscreenElement;
@@ -2192,7 +2217,7 @@ document.addEventListener('fullscreenchange',()=>{
  }
  wasFull=now;manualExit=false
 });
-function syncHUD(){mix();const p=parts[part(level)];$('chapterName').textContent=p.roman+'  /  '+p.name.toLocaleUpperCase('tr');$('miniTitle').textContent=num(level)+'   ·   '+rooms[level-1][0]}
+function syncHUD(){mix();const p=parts[part(level)];$('chapterName').textContent=p.roman+'  /  '+p.name.toLocaleUpperCase(data.lang);$('miniTitle').textContent=num(level)+'   ·   '+rooms[level-1][0]}
 function touchSound(){mute();if(modal==="settings")settings()}
 function homeOptions(){return [...$('homeActions').children].filter(x=>!x.hidden)}
 function selectOption(i){
@@ -2202,7 +2227,7 @@ function home(){
  release();homeOpen=true;modal='home';mix();$('home').hidden=false;$('overlay').hidden=true;stayFull=false;
  $('frame').classList.add('atHome');$('head').inert=true;$('touch').inert=true;
  const any=data.done.length||data.deaths||data.current!==1;
- $('startLabel').textContent=any?'Devam et':'Başla';$('resumeNo').textContent=any?num(data.current):'';
+ $('startLabel').textContent=any?tx('Devam et'):tx('Başla');$('resumeNo').textContent=any?num(data.current):'';
  $('again').hidden=!any;$('completed').textContent=num(data.done.length)+' / 100';
  $('segments').replaceChildren();
  for(let i=0;i<5;i++){
@@ -2216,7 +2241,7 @@ function act(txt,fn){
 }
 function show(title,body,kind){
  modal=kind;mix();$("preferences").hidden=true;$("panel").scrollTop=0;release();
- $('label').textContent=homeOpen?'FALSE FLOOR    /    '+num(data.done.length)+'  —  100':parts[part(level)].name.toLocaleUpperCase('tr')+'    /    '+num(level)+'  —  100';
+ $('label').textContent=homeOpen?'FALSE FLOOR    /    '+num(data.done.length)+'  —  100':parts[part(level)].name.toLocaleUpperCase(data.lang)+'    /    '+num(level)+'  —  100';
  $('heading').textContent=title;$('copy').textContent=body;
  $('overlay').hidden=false;$('choices').hidden=true;$('partTabs').hidden=true;$('close').hidden=['end','part'].includes(kind);
  for(const id of ['partTabs','choices','buttons'])$(id).replaceChildren();
@@ -2235,19 +2260,19 @@ function launch(n){
 function help(solution=false){
  const [heading,hint,answer]=rooms[level-1];show(heading,solution?answer:hint,solution?'solution':'hint');
  
-if(L.rule==='help'&&L.ready&&!solution){$('copy').textContent='Bir ipucu bazen kilidi ';const a=document.createElement('button');a.textContent='açar';a.onclick=()=>{arm();hide()};$('copy').append(a,document.createTextNode('.'))}act('Devam et',hide);act(solution?'İpucuna dön':'Çözümü göster',()=>help(!solution))
+if(L.rule==='help'&&L.ready&&!solution){$('copy').textContent=tx('Bir ipucu bazen kilidi ');const a=document.createElement('button');a.textContent=tx('açar');a.onclick=()=>{arm();hide()};$('copy').append(a,document.createTextNode('.'))}act(tx('Devam et'),hide);act(solution?tx('İpucuna dön'):tx('Çözümü göster'),()=>help(!solution))
 }
 function pauseGame(user=true){
  if(modal&&modal!=='levels'&&modal!=='controls'&&modal!=='confirm'&&modal!=='settings')return;
  if(!modal&&user)meta('pause');
- show('Duraklatıldı',rooms[level-1][0]+'    ·    '+data.deaths+' ölüm','pause');
- act('Devam et',hide);act('Bölümler',()=>levels());act('Ayarlar',settings);act('Kontroller',controls);act('Ana menü',()=>{$('home').inert=false;home()})
+ show(tx('Duraklatıldı'),rooms[level-1][0]+'    ·    '+data.deaths+(data.lang==='tr'?' ölüm':data.deaths===1?' death':' deaths'),'pause');
+ act(tx('Devam et'),hide);act(tx('Bölümler'),()=>levels());act(tx('Ayarlar'),settings);act(tx('Kontroller'),controls);act(tx('Ana menü'),()=>{$('home').inert=false;home()})
 }
 function unlocked(n){
  return n===1||data.done.includes(n)||n===data.current||n<=(data.access||1)||n===data.done.length+1&&data.done.every(a=>a<n)
 }
 function levels(index=part(level)){
- show('Bölümler',num(data.done.length)+' / 100 tamamlandı    ·    '+data.deaths+' ölüm','levels');
+ show(tx('Bölümler'),num(data.done.length)+tx(' / 100 tamamlandı    ·    ')+data.deaths+(data.lang==='tr'?' ölüm':data.deaths===1?' death':' deaths'),'levels');
  $('partTabs').hidden=$('choices').hidden=false;
  parts.forEach((p,i)=>{
   const el=document.createElement('button'),b=document.createElement('b');b.textContent=p.roman+'     '+num(data.done.filter(n=>part(n)===i).length)+'/20';
@@ -2255,24 +2280,24 @@ function levels(index=part(level)){
  });
  for(let n=index*20+1;n<=index*20+20;n++){
   const el=document.createElement('button');el.textContent=num(n);el.disabled=!unlocked(n);
-  el.title=el.disabled?'Önceki bölümü tamamla':rooms[n-1][0];
-  el.setAttribute('aria-label',num(n)+' · '+el.title+(data.done.includes(n)?' · tamamlandı':''));
+  el.title=el.disabled?tx('Önceki bölümü tamamla'):rooms[n-1][0];
+  el.setAttribute('aria-label',num(n)+' · '+el.title+(data.done.includes(n)?tx(' · tamamlandı'):''));
   el.classList.toggle('done',data.done.includes(n));el.classList.toggle('current',n===data.current);el.onclick=()=>launch(n);$('choices').append(el)
  }
- act('Geri',back)
+ act(tx('Geri'),back)
 }
 function settings(){
- show('Ayarlar','','settings');
- const root=$('preferences');root.replaceChildren();root.hidden=false;
+ show(tx('Ayarlar'),'','settings');
+ const root=$('preferences');root.replaceChildren();root.hidden=false;langSetting(root);
  function rangeSetting(name,key,lo=0,hi=100){
   const row=document.createElement('label'),input=document.createElement('input'),amount=document.createElement('output');
-  row.textContent=name;input.type='range';input.min=lo;input.max=hi;input.step=1;input.value=data[key];input.setAttribute('aria-label',name);
+  row.textContent=name;input.type='range';input.min=lo;input.max=hi;input.step=lo===0?5:1;input.value=data[key];input.setAttribute('aria-label',name);
   amount.textContent=data[key]+'%';row.append(input,amount);root.append(row);
   input.oninput=()=>{
-   data[key]=Number(input.value);amount.textContent=data[key]+'%';
+   if(lo===0)input.value=5*Math.round(Number(input.value)/5);data[key]=Number(input.value);amount.textContent=data[key]+'%';
    if(key==='buttons'||key==='fontSize')applyTouch();else{
     if(data[key]>0&&data.muted)data.muted=false;
-    soundSymbol();mix();score();if(!homeOpen)meta('mute');sync()
+    soundSymbol();mix();if(!homeOpen)meta('mute');sync()
    }
    save()
   };
@@ -2282,18 +2307,18 @@ function settings(){
  function toggle(name,key,action){
   const b=document.createElement('button');b.textContent=name;root.append(b);
   const v=document.createElement('span');b.append(v);b.onclick=()=>{action();applyTouch();sync();save()};
-  options.push(()=>{const value=key==='muted'?silent():data[key];v.textContent=value?'Açık':'Kapalı';b.setAttribute('aria-pressed',String(value))})
+  options.push(()=>{const value=key==='muted'?silent():data[key];v.textContent=value?tx('Açık'):tx('Kapalı');b.setAttribute('aria-pressed',String(value))})
  }
  function sync(){options.forEach(f=>f())}
- rangeSetting('Müzik','music');rangeSetting('Adım ve iniş','steps');rangeSetting('Efektler','effects');rangeSetting('Yağmur','rain');
- toggle('Sessiz mod','muted',mute);
- toggle('Ekran tuşları','assist',()=>data.assist=!data.assist);
- rangeSetting('Tuş boyutu','buttons',78,128);
- rangeSetting('Yazı boyutu','fontSize',85,135);
- toggle('Ekran sarsıntısı','shake',()=>data.shake=!data.shake);
+ rangeSetting(tx('Adım ve iniş'),'steps');rangeSetting(tx('Efektler'),'effects');rangeSetting(tx('Yağmur'),'rain');
+ toggle(tx('Sessiz mod'),'muted',mute);
+ toggle(tx('Ekran tuşları'),'assist',()=>data.assist=!data.assist);
+ rangeSetting(tx('Tuş boyutu'),'buttons',78,128);
+ rangeSetting(tx('Yazı boyutu'),'fontSize',85,135);
+ toggle(tx('Ekran sarsıntısı'),'shake',()=>data.shake=!data.shake);
  sync();
- act('Geri',back);
- act('Varsayılanlar',()=>{Object.assign(data,{muted:false,steps:58,music:24,effects:64,assist:coarse(),swap:false,buttons:100,fontSize:100,shake:true,rain:36});applyTouch();mix();soundSymbol();save();settings()})
+ act(tx('Geri'),back);
+ act(tx('Varsayılanlar'),()=>{Object.assign(data,{muted:false,steps:60,effects:65,assist:coarse(),swap:false,buttons:100,fontSize:100,shake:true,rain:35});applyTouch();mix();soundSymbol();save();settings()})
 }
 function coarse(){return navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches}
 function applyTouch(){
@@ -2305,10 +2330,10 @@ function applyTouch(){
 if(!data.padSet){data.padSet=true;data.assist=coarse()}
 applyTouch();
 function controls(){
- show('Kontroller',data.assist?
- 'Oklarla yürü, yukarı okla zıpla. Aynı anda iki parmağını kullanabilirsin.\n\nLambalara dokun. Tutma işareti olan platformları sürükle. Sağ üstte ipucu, yeniden başlatma, ses, tam ekran ve duraklatma var.\n\nAyarlar’dan tuş boyutunu ve yerleşimini değiştirebilirsin.':
- 'A D  /  ← →     Yürü\nSpace  /  W  /  ↑     Zıpla\nR     Yeniden başlat    ·    H     İpucu\nM     Ses    ·    F     Tam ekran\nEsc  /  P     Duraklat\n\nLambalara tıkla. Tutma işareti olan platformları sürükle. Dokunmatik tuşlar Ayarlar’dan açılabilir.','controls');
- act('Geri',back)
+ show(tx('Kontroller'),data.assist?
+ tx('Oklarla yürü, yukarı okla zıpla. Aynı anda iki parmağını kullanabilirsin.\n\nLambalara dokun. Tutma işareti olan platformları sürükle. Sağ üstte ipucu, yeniden başlatma, ses, tam ekran ve duraklatma var.\n\nAyarlar’dan tuş boyutunu ve yerleşimini değiştirebilirsin.'):
+ tx('A D  /  ← →     Yürü\nSpace  /  W  /  ↑     Zıpla\nR     Yeniden başlat    ·    H     İpucu\nM     Ses    ·    F     Tam ekran\nEsc  /  P     Duraklat\n\nLambalara tıkla. Tutma işareti olan platformları sürükle. Dokunmatik tuşlar Ayarlar’dan açılabilir.'),'controls');
+ act(tx('Geri'),back)
 }
 function finger(e){
  if(!touchKeys.has(e.pointerId))return;
@@ -2356,18 +2381,18 @@ game.onpointerup=e=>{
 };
 game.onpointercancel=game.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
 function confirmNew(){
- show('Yeni oyun','Bölüm kaydın ve ölüm sayacın sıfırlanacak.','confirm');
- act('Vazgeç',back);act('Sıfırla ve başla',()=>{data.done=[];data.deaths=0;data.access=1;delete data.seed;rooms=roomBook();launch(1)})
+ show(tx('Yeni oyun'),tx('Bölüm kaydın ve ölüm sayacın sıfırlanacak.'),'confirm');
+ act(tx('Vazgeç'),back);act(tx('Sıfırla ve başla'),()=>{data.done=[];data.deaths=0;data.access=1;delete data.seed;rooms=roomBook();launch(1)})
 }
 function nextPart(){
- const index=part(level)+1,p=parts[index];show(parts[index-1].name+' tamamlandı',p.roman+'   /   '+p.name+'    ·    '+num(level+1)+' – '+num(level+20),'part');
- act('Sonraki kısım',()=>launch(level+1));act('Ana menü',()=>{$('home').inert=false;home()})
+ const index=part(level)+1,p=parts[index];show(parts[index-1].name+tx(' tamamlandı'),p.roman+'   /   '+p.name+'    ·    '+num(level+1)+' – '+num(level+20),'part');
+ act(tx('Sonraki kısım'),()=>launch(level+1));act(tx('Ana menü'),()=>{$('home').inert=false;home()})
 }
 function finishGame(){
  const missing=rooms.findIndex((_,i)=>!data.done.includes(i+1));
- show(missing<0?'Döngü kırıldı.':'Son kapı açıldı.',(missing<0?'Beş kısım. Yüz eşik.':data.done.length+' / 100 bölüm tamamlandı.')+'\nToplam ölüm   '+data.deaths,'end');
- if(missing>=0)act('Eksikleri tamamla',()=>launch(missing+1));
- act('Ana menü',()=>{$('home').inert=false;home()});act('Tekrar oyna',()=>launch(1))
+ show(missing<0?tx('Döngü kırıldı.'):tx('Son kapı açıldı.'),(missing<0?tx('Beş kısım. Yüz eşik.'):data.done.length+tx(' / 100 bölüm tamamlandı.'))+tx('\nToplam ölüm   ')+data.deaths,'end');
+ if(missing>=0)act(tx('Eksikleri tamamla'),()=>launch(missing+1));
+ act(tx('Ana menü'),()=>{$('home').inert=false;home()});act(tx('Tekrar oyna'),()=>launch(1))
 }
 function reset(){
  if(modal||L.endTime>0)return;spawn(level,'reset');noise('close')
@@ -2381,7 +2406,7 @@ function back(){
 function screenKey(){
  full()
 }
-for(const [id,fn] of Object.entries({help:()=>help(),reset,volume:touchSound,full:screenKey,menu:pauseGame,close:back,
+for(const [id,fn] of Object.entries({help:()=>help(),reset,volume:touchSound,settingsBtn:settings,homeGear:settings,full:screenKey,menu:pauseGame,close:back,
  start:()=>launch(data.current),browse:()=>levels(part(data.current)),settings,guide:controls,again:confirmNew,homeAudio:touchSound,homeFull:screenKey})){
  $(id).onclick=e=>{e.currentTarget.blur();wake();fn()}
 }
@@ -2419,7 +2444,7 @@ function away(){release();if(!modal&&L.t>.3&&!L.endTime)pauseGame(false)}
 addEventListener('blur',away);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 
-soundSymbol();spawn(level);home();
+localize();spawn(level);home();
 function frame(now){
  const passed=lim((now-last)*.001,0,.12);last=now;
  if(modal==='home'){

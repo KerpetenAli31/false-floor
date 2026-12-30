@@ -374,6 +374,18 @@ input[type="range"]::-moz-range-thumb{
  #settingsBody .segBtn{padding:.33em .74em}
  #settingsBody:not([hidden])~#buttons{margin-top:.52em}
 }
+#homeActions{gap:.18em;top:42%}
+#homeActions button{font-size:1.55em;padding-block:.16em}
+#frame.touchActive #homeActions{font-size:1.07em}
+.rack{display:grid;grid-template-columns:repeat(3,1fr);gap:.68em}
+.outfit{position:relative;min-width:0;border:1px solid #494d48;background:radial-gradient(ellipse at 50% 37%,#7c8277,#404743 72%,#353a37);overflow:hidden;display:grid;justify-items:center;width:100%;padding:0}
+.outfit canvas{position:static;min-width:0;width:100%;height:clamp(60px,15vh,148px);object-fit:contain;display:block}
+.outfit span{background:#181c1b;color:#d5d8ce;width:100%;font:600 .96em/2.25 var(--font-body);letter-spacing:.04em}
+.outfit:hover,.outfit:focus-visible{border-color:#f4e7ce}
+.outfit[aria-pressed=true]{border-color:#fa5646;box-shadow:0 0 0 1px #fa5646}
+.outfit[aria-pressed=true] span{background:#b7352b;color:#fff}
+.outfit[aria-pressed=true]::before{content:"";position:absolute;right:.68em;top:.6em;width:.62em;height:.3em;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg)}
+@media(max-height:500px){.rack{gap:.38em}.outfit canvas{height:16vh}.outfit span{line-height:1.85}#frame.touchActive #homeActions{top:42.5%;font-size:1.05em}}
 </style>
 </head>
 <body>
@@ -427,7 +439,7 @@ input[type="range"]::-moz-range-thumb{
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10V16H6L12 21V5L6 10Z"/><path id="soundPath"/></svg>
    </button>
    <button id="settingsBtn" type="button" aria-label="Ayarlar" title="Ayarlar">
-    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="3.6"/><path d="M13 3.2V5.8M13 20.2V22.8M3.2 13H5.8M20.2 13H22.8M6.1 6.1L7.9 7.9M18.1 18.1L19.9 19.9M19.9 6.1L18.1 7.9M7.9 18.1L6.1 19.9"/></svg>
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h4m5 0h10M3.5 13H15m5 0h2.5M3.5 20h2m5 0h12"/><circle cx="10" cy="6" r="2.5"/><circle cx="17.5" cy="13" r="2.5"/><circle cx="8" cy="20" r="2.5"/></svg>
    </button>
    <button id="full" type="button" aria-label="Tam ekran" title="Tam ekran (F)">
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10V3H10M16 3H23V10M23 16V23H16M10 23H3V16"/></svg>
@@ -463,6 +475,7 @@ input[type="range"]::-moz-range-thumb{
   <div id="homeActions">
    <button id="start" type="button"><span id="startLabel">Başla</span><small id="resumeNo"></small></button>
    <button id="browse" type="button">Bölümler</button>
+   <button id="closet" type="button">Kostümler</button>
    <button id="homeSettings" type="button">Ayarlar</button>
    <button id="guide" type="button">Kontroller</button>
    <button id="again" type="button">Yeni oyun</button>
@@ -563,21 +576,13 @@ input[type="range"]::-moz-range-thumb{
  const partOf = n => floor((n - 1) / 20);
 
  // =========================================================================
- // AUDIO ENGINE (Clean SFX, NO rain/snow sounds + quiet somber ambient music)
+ // AUDIO ENGINE (SFX)
  // =========================================================================
  const AudioEngine = (() => {
-  let ac = null, masterGain = null, sfxGain = null, musicGain = null;
-  let noiseBuf = null, droneNodes = null, delayNode = null;
-  let state = { muted: false, musicVol: 0.30, sfxVol: 0.75, theme: 0 };
-  let stepAlt = 0, musicStarted = false;
-
-  const SCALES = [
-   { drone: [73.42, 110.0], notes: [293.66, 329.63, 349.23, 440.0, 466.16, 220.0] },
-   { drone: [65.41, 98.0], notes: [261.63, 293.66, 311.13, 392.0, 415.30, 196.0] },
-   { drone: [69.30, 103.83], notes: [277.18, 311.13, 329.63, 415.30, 440.0, 207.65] },
-   { drone: [82.41, 123.47], notes: [329.63, 369.99, 392.0, 493.88, 523.25, 246.94] },
-   { drone: [55.0, 73.42], notes: [220.0, 261.63, 293.66, 349.23, 440.0, 174.61] }
-  ];
+  let ac = null, masterGain = null, sfxGain = null;
+  let noiseBuf = null;
+  let state = { muted: false, sfxVol: 0.75, theme: 0 };
+  let stepAlt = 0;
 
   let primed=false;
   function ensure(gesture=false) {
@@ -589,12 +594,9 @@ input[type="range"]::-moz-range-thumb{
      ac = new Ctx();
      masterGain = ac.createGain();
      sfxGain = ac.createGain();
-     musicGain = ac.createGain();
      masterGain.gain.value = state.muted ? 0 : 1;
      sfxGain.gain.value = state.sfxVol * 0.65;
-     musicGain.gain.value = state.musicVol * 0.30;
      sfxGain.connect(masterGain);
-     musicGain.connect(masterGain);
      masterGain.connect(ac.destination);
 
      const len = floor(ac.sampleRate * 1.4);
@@ -607,11 +609,7 @@ input[type="range"]::-moz-range-thumb{
       ch[i] = max(-1, min(1, (b0 + b1 + b2 + w * 0.18) * 1.8));
      }
 
-     delayNode = ac.createDelay(1.0);
-     delayNode.delayTime.value = 0.42;
-     const fb = ac.createGain(); fb.gain.value = 0.30;
-     const fbFlt = ac.createBiquadFilter(); fbFlt.type = 'lowpass'; fbFlt.frequency.value = 850;
-     delayNode.connect(fbFlt); fbFlt.connect(fb); fb.connect(delayNode); fbFlt.connect(musicGain);
+
     }
     const locked = ac.state === 'suspended' || ac.state === 'interrupted';
     if(locked)ac.resume().catch(()=>{primed=false});
@@ -621,57 +619,8 @@ input[type="range"]::-moz-range-thumb{
      silent.connect(ac.destination);silent.onended=()=>silent.disconnect();
      silent.start(0);primed=true;
     }
-    if (!musicStarted) startMusic();
     return true;
    } catch { return false; }
-  }
-
-  function startMusic() {
-   if (!ac || musicStarted) return;
-   musicStarted = true;
-   const sc = SCALES[state.theme] || SCALES[0];
-   const padFilter = ac.createBiquadFilter();
-   padFilter.type = 'lowpass'; padFilter.frequency.value = 240;
-   const padGain = ac.createGain(); padGain.gain.value = 0.22;
-   padFilter.connect(padGain); padGain.connect(musicGain);
-
-   const osc1 = ac.createOscillator(); osc1.type = 'triangle'; osc1.frequency.value = sc.drone[0];
-   const osc2 = ac.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = sc.drone[1];
-   const lfo = ac.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.07;
-   const lfoG = ac.createGain(); lfoG.gain.value = 80;
-   lfo.connect(lfoG); lfoG.connect(padFilter.frequency);
-   osc1.connect(padFilter); osc2.connect(padFilter);
-   osc1.start(); osc2.start(); lfo.start();
-   droneNodes = { osc1, osc2 };
-
-   let step = 0;
-   const loop = () => {
-    setTimeout(() => {
-     if (ac && ac.state === 'running' && !state.muted && state.musicVol > 0.005) {
-      const cur = SCALES[state.theme] || SCALES[0];
-      const f = cur.notes[(step++ * 3 + floor(Math.random() * 2)) % cur.notes.length];
-      playFelt(f, 0.14, 2.8);
-     }
-     loop();
-    }, 3100 + Math.random() * 2400);
-   };
-   loop();
-  }
-
-  function playFelt(freq, vol, dur) {
-   if (!ac || !musicGain) return;
-   const t = ac.currentTime;
-   const osc = ac.createOscillator(); osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
-   const flt = ac.createBiquadFilter(); flt.type = 'lowpass';
-   flt.frequency.setValueAtTime(min(1250, freq * 2.4), t);
-   flt.frequency.exponentialRampToValueAtTime(max(180, freq * 0.75), t + dur);
-   const env = ac.createGain();
-   env.gain.setValueAtTime(0.0001, t);
-   env.gain.linearRampToValueAtTime(vol, t + 0.05);
-   env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-   osc.connect(flt); flt.connect(env); env.connect(musicGain);
-   if (delayNode) env.connect(delayNode);
-   osc.start(t); osc.stop(t + dur + 0.05);
   }
 
   function tone(type, f1, f2, vol, dur, delay = 0, attack = 0.005) {
@@ -777,25 +726,13 @@ input[type="range"]::-moz-range-thumb{
    }
   }
 
-  function sync(muted, musicVol, sfxVol) {
+  function sync(muted, sfxVol) {
    state.muted = !!muted;
-   state.musicVol = lim(Number(musicVol), 0, 1);
    state.sfxVol = lim(Number(sfxVol), 0, 1);
-   if (ac && masterGain && musicGain && sfxGain) {
+   if (ac && masterGain && sfxGain) {
     const t = ac.currentTime;
     masterGain.gain.setTargetAtTime(state.muted ? 0 : 1, t, 0.02);
-    musicGain.gain.setTargetAtTime(state.musicVol * 0.30, t, 0.04);
     sfxGain.gain.setTargetAtTime(state.sfxVol * 0.65, t, 0.02);
-   }
-  }
-
-  function setTheme(idx) {
-   state.theme = lim(idx | 0, 0, 4);
-   if (ac && droneNodes) {
-    const sc = SCALES[state.theme] || SCALES[0];
-    const t = ac.currentTime;
-    droneNodes.osc1.frequency.setTargetAtTime(sc.drone[0], t, 0.8);
-    droneNodes.osc2.frequency.setTargetAtTime(sc.drone[1], t, 0.8);
    }
   }
 
@@ -805,7 +742,7 @@ input[type="range"]::-moz-range-thumb{
    else if (!yes && !state.muted && ac.state === 'suspended') ac.resume().catch(() => {});
   }
 
-  return { ensure, play, sync, setTheme, suspend };
+  return { ensure, play, sync, suspend };
  })();
 
  // =========================================================================
@@ -985,12 +922,13 @@ input[type="range"]::-moz-range-thumb{
   rect(590, 300, 44, 4, '#f2eace'); halo(612, 310, 55, '#fff6d255');
   rect(0, 0, W, H, grad(0, 0, 859, 0, ['#080b0a', '#0b0d0cf9', '#0b0e0cf6', '#0b0d0cd4', '#0c0f0e6a', '#090b0900']));
   c.save(); c.translate(900, 582); c.scale(2.42, 2.42);
-  const k = '#0b0e0d';
+  const k = data.suit?suits[data.suit][2]:'#0b0e0d';
   poly([-5, -48, -9, -44, -12, -15, -8, -16, -8, -9, -11, -1, -11, 0, -4, 0, -3, -4, 0, -19, 4, -14, 5, -1, 12, -1, 11, -3, 8, -4, 8, -17, 9, -20, 7, -42, 4, -48], k);
   line(0, -46, 0, -54, k, 8);
   poly([-6, -49, -7, -55, -4, -61, 2, -62, 6, -60, 7, -54, 8, -52, 6, -52, 5, -48], k);
   line(6, -43, 10, -29, k, 5); line(-7, -44, -12, -26, k, 5);
-  poly([-7, -49, 6, -49, 6, -46, -9, -45], '#b43026');
+  jacket(data.suit,0,-46,-28);c.save();c.translate(0,-54);headwear(data.suit);c.restore();
+  poly([-7, -49, 6, -49, 6, -46, -9, -45], data.suit?suits[data.suit][4]:'#b43026');
   c.restore();
   c.save(); c.translate(132,0);
   for(const [word,y] of [['FALSE',144],['FLOOR',257]]){
@@ -1022,7 +960,6 @@ input[type="range"]::-moz-range-thumb{
   const p = partOf(n);
   if (currentTheme === p) return;
   currentTheme = p;
-  AudioEngine.setTheme(0);
   if (!themeCache[p]) {
    themeCache.fill(null);
    const tc = document.createElement('canvas');
@@ -1040,7 +977,7 @@ input[type="range"]::-moz-range-thumb{
 
  let data = {
   current: 1, done: [], deaths: 0, access: 1,
-  muted: false, musicVol: 0.30, sfxVol: 0.75, btnSize: 'md', textSize:'md', shake: true
+  muted: false, sfxVol: 0.75, btnSize: 'md', textSize:'md', shake: true
  };
  try {
   const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -1050,20 +987,20 @@ input[type="range"]::-moz-range-thumb{
  data.access = max(data.access || 1, data.current, ...data.done);
  if (!['sm', 'md', 'lg'].includes(data.btnSize)) data.btnSize = 'md';
  const snapVolume=(value,fallback)=>Number.isFinite(value)?Math.round(lim(value)*20)/20:fallback;
- data.musicVol=snapVolume(data.musicVol,.3);
+ delete data.musicVol;
  data.sfxVol=snapVolume(data.sfxVol,.75);
  data.shake = data.shake !== false;
  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch {} };
 
  const noise = (k, e) => AudioEngine.play(k, e);
- const wake = () => { AudioEngine.ensure(true); AudioEngine.sync(data.muted, data.musicVol, data.sfxVol); };
+ const wake = () => { AudioEngine.ensure(true); AudioEngine.sync(data.muted, data.sfxVol); };
  const unlock = () => { if(!document.hidden) AudioEngine.ensure(true) };
  for(const evt of ['pointerdown','touchstart','touchend','keydown','click'])window.addEventListener(evt,unlock,{capture:true,passive:true});
- const isSilent = () => data.muted || (data.musicVol <= 0.001 && data.sfxVol <= 0.001);
+ const isSilent = () => data.muted || (data.sfxVol <= 0.001);
 
  if(!['tr','en'].includes(data.lang))data.lang=/^tr(?:-|$)/i.test(navigator.language||'')?'tr':'en';
  const EN={
-  "Masum": "Innocent",
+  "Kostümler":"Outfits", "Masum": "Innocent",
   "Güvenme": "Don't Trust",
   "Ters Köşe": "Plot Twist",
   "Yersen": "Yeah Right",
@@ -1099,8 +1036,6 @@ input[type="range"]::-moz-range-thumb{
   "Kapat": "Close",
   "Devam et": "Continue",
   "Duraklatıldı": "Paused",
-  "Müzik Sesi": "Music volume",
-  "Kasvetli ortam müziği": "Ambient music",
   "Efekt Sesi": "Effects volume",
   "Adım, zıplama ve tuzak sesleri": "Footsteps, jumps and traps",
   "Buton Boyutu": "Button size",
@@ -1134,7 +1069,7 @@ input[type="range"]::-moz-range-thumb{
 };
  const T=key=>data.lang==='en'?(EN[key]??key):key;
  const deathsText=()=>data.deaths+(data.lang==='tr'?' ölüm':data.deaths===1?' death':' deaths');
- const staticLabels=[...document.querySelectorAll('.rotateCard h2,.rotateCard p,.rotateActions button,#browse,#homeSettings,#guide,#again')].map(el=>[el,el.textContent]);
+ const staticLabels=[...document.querySelectorAll('.rotateCard h2,.rotateCard p,.rotateActions button,#browse,#closet,#homeSettings,#guide,#again')].map(el=>[el,el.textContent]);
  const attributes=[];
  for(const el of document.querySelectorAll('[title],[aria-label]')){
   for(const attr of ['title','aria-label'])if(el.hasAttribute(attr))attributes.push([el,attr,el.getAttribute(attr)]);
@@ -1156,7 +1091,7 @@ input[type="range"]::-moz-range-thumb{
  function applySettings() {
   $('frame').dataset.btnSize = data.btnSize;
   $('frame').style.setProperty('--text',data.textSize==='lg'?'1.16':data.textSize==='sm'?'.91':'1');
-  AudioEngine.sync(data.muted, data.musicVol, data.sfxVol);
+  AudioEngine.sync(data.muted, data.sfxVol);
   soundSymbol();
  }
 
@@ -1171,7 +1106,7 @@ input[type="range"]::-moz-range-thumb{
   // 2
   {tag: "slabDodge",slabs: [{x: 776,y: 491,w: 171,dodge: {triggerX: 673,dx: 94,dy: -74,speed: 410}}],plates: [{x: 608,y: 517,kind: "real"}]},
   // 3
-  {tag: "politeShutter",events: [["threshold","feint"]]},
+  {tag: "politeShutter",events: [["threshold","feint"]],slabs: [{x: 555,y: 397,w: 136},{x: 788,y: 450,w: 114},{x: 990,y: 524,w: 95}],plates: [{x: 623,y: 397,kind: "real"}]},
   // 4
   {tag: "popSpike",popSpikes: [{x: 468,w: 48,y: 517,triggerX: 488,triggerDist: 62}]},
   // 5
@@ -1183,7 +1118,7 @@ input[type="range"]::-moz-range-thumb{
   // 8
   {tag: "reverseOnArm",plates: [{x: 550,y: 517,kind: "reverse"}]},
   // 9
-  {tag: "fakePit",slabs: [],fakePit: true,plates: [{x: 575,y: 638,kind: "real"}]},
+  {tag: "fakePit",slabs: [],fakePit: true,plates: [{x: 529,y: 638,kind: "real"}],events: [[805,"wall",1037,498,68,205]],walls: []},
   // 10
   {tag: "plateRunaway",plates: [{x: 625,y: 517,kind: "runaway",triggerDist: 116,moveToX: 268,moveToY: 638}]},
   // 11
@@ -1191,7 +1126,7 @@ input[type="range"]::-moz-range-thumb{
   // 12
   {tag: "trollSpring",ceilSpikes: [[548,128]],springs: [{x: 612,y: 517,w: 52,power: 1180,hidden: true}]},
   // 13
-  {tag: "suddenStair",events: [[-255,"wall",330,542,58,96]],plates: [{x: 357,y: 542,kind: "real"}]},
+  {tag: "suddenStair",events: [[-255,"wall",330,542,58,96],["plate","move",1263,373]],plates: [{x: 357,y: 542,kind: "real"}],slabs: [{x: 737,y: 440,w: 169},{x: 944,y: 347,w: 118},{x: 1167,y: 373,w: 183}]},
   // 14
   {tag: "fakeSlab",slabs: [{x: 776,y: 401,w: 233,fake: true},{x: 822,y: 528,w: 201,conveyor: -222}],plates: [{x: 900,y: 528,kind: "real"}],events: [["plate","balcony",1263,434]]},
   // 15
@@ -1203,15 +1138,15 @@ input[type="range"]::-moz-range-thumb{
   // 18
   {tag: "moonBoots",events: [],plates: [{x: 483,y: 517,kind: "lowGrav"}],slabs: [],walls: [{x: 861,y: 328,w: 59,h: 381}],ceilSpikes: [[952,104]]},
   // 19
-  {tag: "wrongWay",events: [["plate","belt",395,710,517,-185]],plates: [{x: 463,y: 517,kind: "real"}],slabs: [{x: 775,y: 495,w: 202}]},
+  {tag: "wrongWay",events: [["plate","belt",395,710,517,-378]],plates: [{x: 918,y: 451,kind: "real",ride: 0,moveDoorLeft: true}],slabs: [{x: 818,y: 451,w: 200}],walls: [{x: 323,y: 515,w: 38,h: 195}]},
   // 20
   {tag: "secondThought",events: [["threshold","recall",873,420]],slabs: [{x: 795,y: 482,w: 184}]},
   // 21
-  {tag: "hiddenSlab",slabs: [{x: 756,y: 470,w: 125,hidden: true},{x: 955,y: 390,w: 118,hidden: true}],plates: [{x: 629,y: 517,kind: "real"}]},
+  {tag: "hiddenSlab",slabs: [{x: 738,y: 425,w: 119,hidden: true},{x: 918,y: 316,w: 138,hidden: true}],plates: [{x: 987,y: 316,kind: "real"}],walls: [{x: 1103,y: 277,w: 47,h: 433}]},
   // 22
   {tag: "ceilingFlip",roof: true,plates: [{x: 606,y: 517,kind: "flip"}],door: {invert: true},ceilSpikes: [[772,93]],events: [[990,"wall",1158,161,56,117]]},
   // 23
-  {tag: "trapdoor",events: [[535,"hole","deck",431,691]],slabs: [{x: 759,y: 514,w: 153}],plates: [{x: 492,y: 517,kind: "real"}]},
+  {tag: "trapdoor",events: [[-389,"hole","deck",492,678],["plate","spring",619,638,62,955]],slabs: [{x: 849,y: 412,w: 133}],plates: [{x: 550,y: 638,kind: "real"}]},
   // 24
   {tag: "disappearingStairs",events: [[574,"shatter",0,732,551,107]],slabs: [{x: 767,y: 410,w: 129},{x: 963,y: 450,w: 117}],plates: [{x: 477,y: 517,kind: "real"}],walls: [{x: 1106,y: 390,w: 38,h: 318}]},
   // 25
@@ -1253,7 +1188,7 @@ input[type="range"]::-moz-range-thumb{
   // 43
   {tag: "volley",events: [["plate","cross",483,386]],plates: [{x: 478,y: 517,kind: "real"}],slabs: [{x: 816,y: 407,w: 141},{x: 968,y: 540,w: 108}],popSpikes: [{x: 601,w: 54,y: 517,triggerX: 616,triggerDist: 65}],walls: [{x: 1109,y: 403,w: 38,h: 305}]},
   // 44
-  {tag: "hollowCentre",events: [[672,"shatter",1]],slabs: [{x: 720,y: 528,w: 90},{x: 831,y: 510,w: 129},{x: 986,y: 502,w: 96}],plates: [{x: 633,y: 517,kind: "real"}],ceilSpikes: [[787,190]]},
+  {tag: "hollowCentre",events: [[700,"shatter",1],["plate","move",477,517]],slabs: [{x: 720,y: 528,w: 97},{x: 831,y: 510,w: 129},{x: 974,y: 470,w: 142}],plates: [{x: 1045,y: 470,kind: "real"}],ceilSpikes: [[823,110]]},
   // 45
   {tag: "freightElevator",events: [[884,"balcony",1204,325]],plates: [{x: 836,y: 489,kind: "real",ride: 0}],slabs: [{x: 745,y: 485,w: 159,moveY: {base: 485,amp: 95,speed: 2.15}},{x: 974,y: 404,w: 105,crumble: 0.47}],saws: [{x1: 940,y1: 375,x2: 940,y2: 587,speed: 2.91,r: 22}]},
   // 46
@@ -1261,7 +1196,7 @@ input[type="range"]::-moz-range-thumb{
   // 47
   {tag: "burningFuse",events: [[792,"wave",1054,467,-315,744]],slabs: [{x: 744,y: 467,w: 322}],saws: [{x1: 1160,y1: 357,x2: 1160,y2: 546,r: 22,speed: 2.72}],plates: [{x: 658,y: 517,kind: "real"}],walls: [{x: 1110,y: 467,w: 38,h: 241}]},
   // 48
-  {tag: "falseRunway",events: [[517,"belt",395,712,517,334],[894,"wall",1138,447,43,127]],plates: [{x: 485,y: 517,kind: "real"}],slabs: [{x: 767,y: 419,w: 136,fake: true},{x: 886,y: 527,w: 193}],ceilSpikes: [[712,174]],popSpikes: []},
+  {tag: "falseRunway",events: [[517,"belt",395,712,517,334],[846,"wall",1112,425,43,149]],plates: [{x: 485,y: 517,kind: "real"}],slabs: [{x: 767,y: 419,w: 136,fake: true},{x: 887,y: 527,w: 176,crumble: 0.56}],ceilSpikes: [[712,174]],popSpikes: [],lasers: [{x: 1220,top: 95,bottom: 574,period: 2.6,onDur: 1.15,phase: 0.35}]},
   // 49
   {tag: "blinkTroll",pitCuts: [],slabs: [{x: 725,y: 477,w: 110,blink: {period: 3,onDur: 2.2,phase: 1.88}},{x: 939,y: 416,w: 142,blink: {period: 3,onDur: 2.12,phase: 0.19}}],plates: [{x: 1010,y: 416,kind: "real",ride: 1}],popSpikes: [],conveyors: [{x1: 1095,x2: 1370,y: 574,speed: -186}]},
   // 50
@@ -1467,7 +1402,7 @@ input[type="range"]::-moz-range-thumb{
    springs: (room.springs || []).map(sp => ({ ...sp, bounce: 0, revealed: !sp.hidden })),
    saws: (room.saws || []).map(sw => ({
     ...sw, curX: sw.x1, curY: sw.y1, angle: 0,
-    rushing: false, rushStarted: false, rushWait: sw.rushDelay || 0, done: false
+    rushing: false, rushStarted: false, rushWait: sw.rushDelay || 0, runTime: 0
    })),
    crushers: (room.crushers || []).map(cr => ({ ...cr, curY: cr.topY, slammed: false, warning: false })),
    conveyors: (room.conveyors || []).map(cv => ({ ...cv, curSpeed: cv.needArm ? 0 : cv.speed })),
@@ -1647,7 +1582,14 @@ input[type="range"]::-moz-range-thumb{
   }
   noise(fx==='shatter'?'crack':fx==='kick'?'spring':'trap');triggerShake(3,.09);
  }
- function pulseX(){const w=L.wave;return w.x+w.v*(L.t-w.start)}
+ // Reflect at both ends without losing the fractional part of a physics tick.
+ function patrol(a,b,speed,elapsed){
+  const span=abs(b-a);
+  if(!span)return a;
+  const distance=(abs(speed)*max(0,elapsed))%(span*2);
+  return a+Math.sign(b-a)*min(distance,span*2-distance);
+ }
+ function pulseX(){const w=L.wave;return patrol(w.x,w.until,w.v,L.t-w.start)}
 
  function tickTraps(dt) {
   roomBeat();
@@ -1719,6 +1661,9 @@ input[type="range"]::-moz-range-thumb{
     if (P.y > db.bottomY - 105 && abs(P.x - db.triggerX) < (db.triggerDist || 68)) {
      db.state = 'fall'; noise('trap');
     }
+   } else if(db.state==='ready'){
+    db.waitT-=dt;db.warning=db.waitT<=.48;
+    if(db.waitT<=0){db.warning=false;db.state='fall';noise('trap')}
    } else if (db.state === 'fall') {
     db.curY += (db.speed || 980) * dt;
     if (db.curY >= db.bottomY) {
@@ -1731,7 +1676,7 @@ input[type="range"]::-moz-range-thumb{
     if (db.waitT <= 0) db.state = 'rise';
    } else if (db.state === 'rise') {
     db.curY -= 260 * dt;
-    if (db.curY <= db.topY) { db.curY = db.topY; db.state = 'done'; }
+    if (db.curY <= db.topY) { db.curY = db.topY; db.state = 'ready'; db.waitT=1.08; }
    }
   }
 
@@ -1830,15 +1775,13 @@ input[type="range"]::-moz-range-thumb{
   // Saws (patrolling OR ambush rush!)
   for (const sw of L.saws) {
    if (sw.rushOnArm || sw.rushOnFakeDoor || sw.rushOnDoorFled) {
-    if (sw.rushStarted && !sw.done) {
+    if (sw.rushStarted) {
      if (sw.rushWait > 0) { sw.rushWait -= dt; continue; }
      sw.rushing = true;
-     const d = Math.sign(sw.x2 - sw.x1) || -1;
-     sw.curX += d * sw.speed * dt;
-     sw.angle += dt * 16 * d;
-     if ((d < 0 && sw.curX <= sw.x2) || (d > 0 && sw.curX >= sw.x2)) {
-      sw.done = true; sw.rushing = false;
-     }
+     sw.runTime=(sw.runTime||0)+dt;
+     const next=patrol(sw.x1,sw.x2,sw.speed,sw.runTime);
+     sw.angle+=dt*16*Math.sign(next-sw.curX);
+     sw.curX=next;
     }
    } else {
     if (sw.needDoorFled && L.door.fleeStage < 1) continue;
@@ -1868,7 +1811,7 @@ input[type="range"]::-moz-range-thumb{
   }
 
   if(L.ray){const r=L.ray;L.lasers.push({...r,active:(L.t-r.start)%r.period<r.onDur});}
-  if(L.wave && (pulseX()-L.wave.until)*L.wave.v>0)L.wave=null;
+  
   // Runaway plates smooth slide!
   for (const pl of L.plates) {
    if (pl.kind === 'runaway' && !pl.ranAway && !pl.hidden) {
@@ -2353,7 +2296,7 @@ input[type="range"]::-moz-range-thumb{
  }
 
  function drawSaw(sw) {
-  if ((sw.rushOnArm || sw.rushOnFakeDoor || sw.rushOnDoorFled) && !sw.rushing && sw.done) return;
+  if ((sw.rushOnArm || sw.rushOnFakeDoor || sw.rushOnDoorFled) && !sw.rushing) return;
   if (sw.needDoorFled && L.door.fleeStage < 1) return;
   if (!sw.rushOnArm && !sw.rushOnFakeDoor && !sw.rushOnDoorFled) {
    line(sw.x1, sw.y1, sw.x2, sw.y2, '#232623', 5);
@@ -2388,9 +2331,68 @@ input[type="range"]::-moz-range-thumb{
   rect(x - w / 2, y, w * lim(q), 5, ivory);
  }
 
- function person(p) {
+ const suits=[
+  ['Gölge','Shadow','#0b0c0c','#21221e','#bd3b30','#7a261f'],
+  ['Madenci','Miner','#18202a','#35383a','#eab957','#a97427'],
+  ['Hayalet','Phantom','#c8cbc2','#787f80','#568f93','#346669'],
+  ['Gezgin','Wanderer','#31212a','#493038','#ec6a46','#a93f32'],
+  ['Sağanak','Downpour','#b78a31','#755928','#253840','#1d282e'],
+  ['Dedektif','Detective','#29243a','#433c53','#b09cda','#73649d']
+ ];
+ if(!Number.isInteger(data.suit)||!suits[data.suit])data.suit=0;
+ function headwear(i){
+  if(i===1){
+   poly([-8,0,-8,-5,-4,-9,2,-10,7,-7,8,-3,11,-2,11,0],'#df9d32');
+   rect(-8,-3,16,2,'#523e25');dot(6,-4,3.3,'#242322');dot(6,-4,2.1,'#fff4ca');halo(6,-4,9,'#ffce625c');
+  }else if(i===2){
+   poly([-10,6,-9,-6,-4,-11,5,-10,10,-3,9,6,3,9,-6,8],'#e5e5d7');
+   poly([-3,-3,7,-5,9,2,5,6,-3,5,-6,1],'#20292c');rect(1,-1,5,1.6,'#9be6d9')
+  }else if(i===3){
+   poly([-16,-2,-2,-12,2,-12,17,-2,9,0,-13,0],'#cd9e68');
+   poly([-16,-2,-1,-12,-6,-2],'#996443');rect(-16,-2,33,1.8,'#462d28');rect(1,1,5,1.3,'#ff9b5d');
+  }else if(i===4){
+   poly([-10,7,-9,-6,-5,-10,3,-10,11,-4,9,6,2,9],'#ebba49');
+   poly([-2,-4,8,-4,9,4,4,7,-3,4,-5,0],'#1c272b');rect(-5,-5,16,1.6,'#ffe2a0');
+  }else if(i===5){
+   poly([-14,-2,-7,-4,-6,-12,0,-10,6,-12,8,-4,15,-3,12,-1,-13,0],'#181520');
+   rect(-7,-6,15,2.4,'#a38acb');rect(2,1,4,1.5,'#cdbfda')
+  }
+ }
+ function jacket(i,lean,lift,hips){
+  if(!i)return;
+  const [,,k,shadow,trim]=suits[i];
+  if(i===1){rect(lean-6,lift+11,13,2.5,trim);rect(lean-5,lift+3,2,9,trim);rect(lean+3,lift+3,2,9,trim)}
+  if(i===2||i===3||i===5){
+   poly([lean-6,lift,-16,hips+13,-9,hips+10,-6,hips+15,2,hips+5],shadow);
+   line(lean-6,lift+2,-13,hips+8,trim,1.4);
+  }
+  if(i===4){line(lean+2,lift+2,3,hips+5,'#674f2d',1.4);rect(-8,hips,15,2,'#fff1be')}
+  if(i===5)poly([-4,lift+1,5,lift+1,0,hips-5],'#c8badf');
+  if(i===3){rect(-7,hips-3,15,3,trim);line(-9,hips+7,12,lift+10,'#e7b286',1.7)}
+ }
+ function wardrobe(from){
+  modalReturn=from;show(T('Kostümler'),'','wardrobe');
+  const body=$('settingsBody');body.hidden=false;
+  const rack=document.createElement('div');rack.className='rack';body.append(rack);
+  suits.forEach((s,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='outfit';
+   b.setAttribute('aria-pressed',String(data.suit===i));
+   const cv=document.createElement('canvas');cv.width=240;cv.height=188;
+   const prev=c;c=cv.getContext('2d');c.translate(117,168);c.scale(2.12,2.12);
+   c.fillStyle='#1318174d';c.beginPath();c.ellipse(0,0,24,2.2,0,0,TAU);c.fill();
+   person({face:1,x:0,y:0,on:true,vx:0,walk:0},i);c=prev;
+   const lbl=document.createElement('span');lbl.textContent=s[data.lang==='tr'?0:1];
+   b.append(cv,lbl);rack.append(b);
+   b.onclick=()=>{data.suit=i;save();noise('click');
+    for(const el of rack.children)el.setAttribute('aria-pressed',String(el===b));
+    buildCover();if(homeOpen)drawCoverAnim(coverTime);else renderRoom();
+   };
+  });act(T('Geri'),back);
+ }
+
+ function person(p,i=data.suit) {
   c.save(); c.translate(p.x, p.y); c.scale(p.face, p.up ? -1 : 1);
-  const k = '#0b0c0c', rear = '#21221e';
+  const [,,k,rear,trim,tail]=suits[i];
   const moving = lim(abs(p.vx) / 248), air = p.on ? 0 : 1;
   const swing = air ? 0.62 : sin(p.walk) * moving;
   const hips = -28 + abs(sin(p.walk)) * 1.6 * moving;
@@ -2412,13 +2414,13 @@ input[type="range"]::-moz-range-thumb{
   };
   arms(-1);
   poly([lean - 5, lift, lean + 6, lift, 8, hips + 6, 3, hips + 8, -11 - moving * 4, hips + 7, lean - 7, lift + 9], k);
-  arms(1);
+  jacket(i,lean,lift,hips);arms(1);
   line(lean, lift + 1, lean + 2, lift - 6, k, 6);
   c.save(); c.translate(lean + 2, lift - 8); c.rotate(0.08 + moving * 0.13);
-  poly([-7, -2, -5, -7, 1, -8, 6, -6, 7, -1, 8, 2, 6, 3, 5, 7, 0, 7, -5, 4, -7, 1], k);
+  poly([-7, -2, -5, -7, 1, -8, 6, -6, 7, -1, 8, 2, 6, 3, 5, 7, 0, 7, -5, 4, -7, 1], k);headwear(i);
   c.restore();
-  poly([lean - 6, lift - 3, lean + 6, lift - 2, lean + 5, lift + 1, lean - 6, lift + 1], '#9f3026');
-  poly([lean - 5, lift - 2, lean - 14, lift + 1, lean - 18 - moving * 6, lift + 5 - moving * 6, lean - 11, lift + 3, lean - 4, lift + 1], '#7a261f');
+  poly([lean - 6, lift - 3, lean + 6, lift - 2, lean + 5, lift + 1, lean - 6, lift + 1], i?trim:'#9f3026');
+  poly([lean - 5, lift - 2, lean - 14, lift + 1, lean - 18 - moving * 6, lift + 5 - moving * 6, lean - 11, lift + 3, lean - 4, lift + 1], tail);
   c.restore();
  }
 
@@ -2580,7 +2582,7 @@ input[type="range"]::-moz-range-thumb{
  }
  function toggleMute() {
   data.muted = !data.muted;
-  if (!data.muted && data.musicVol === 0 && data.sfxVol === 0) { data.sfxVol = 0.75; data.musicVol = 0.30; }
+  if (!data.muted && data.sfxVol === 0) { data.sfxVol = 0.75; }
   applySettings(); wake(); noise('click'); save();
  }
  function fullScreen() {
@@ -2629,7 +2631,7 @@ input[type="range"]::-moz-range-thumb{
    trail.push(x, 463 + dy + i * .39 + wave * i / 54);
   }
   for (let i = 41; i >= 0; i--) trail.push(trail[i * 2], trail[i * 2 + 1] + 8 + sin(i * .12 + t) * 2);
-  poly(trail, '#aa3027');
+  poly(trail, data.suit?suits[data.suit][4]:'#aa3027');
   c = prev;
  }
 
@@ -2665,12 +2667,13 @@ input[type="range"]::-moz-range-thumb{
  }
 
  function pauseGame() {
-  if (modal && !['levels', 'controls', 'settings', 'confirm'].includes(modal)) return;
+  if (modal && !['levels', 'controls', 'settings', 'wardrobe', 'confirm'].includes(modal)) return;
   modalReturn = 'pause';
   const info = PARTS[partOf(level)];
   show(T('Duraklatıldı'), info.roman + ' · ' + T(info.name) + T('   ·   Bölüm ') + num(level) + '   ·   ' + deathsText(), 'pause');
   act(T('Devam et'), hide);
   act(T('Ayarlar'), () => openSettings('pause'));
+  act(T('Kostümler'),()=>wardrobe('pause'));
   act(T('Bölümler'), () => levels(partOf(level), 'pause'));
   act(T('Kontroller'), () => controls('pause'));
   act(T('Ana menü'), () => home());
@@ -2693,10 +2696,6 @@ input[type="range"]::-moz-range-thumb{
    ctrl.append(inp, out); row.append(lbl, ctrl); box.append(row);
   };
 
-  makeSlider(T('Müzik Sesi'), T('Kasvetli ortam müziği'), data.musicVol, v => {
-   data.musicVol = v; if (v > 0 && data.muted) data.muted = false;
-   applySettings(); wake(); save();
-  });
   makeSlider(T('Efekt Sesi'), T('Adım, zıplama ve tuzak sesleri'), data.sfxVol, v => {
    data.sfxVol = v; if (v > 0 && data.muted) data.muted = false;
    applySettings(); wake(); noise('click'); save();
@@ -2792,14 +2791,14 @@ input[type="range"]::-moz-range-thumb{
  function back() {
   if (['end', 'part', 'home'].includes(modal)) return;
   if (homeOpen || modalReturn === 'home') home();
-  else if (modalReturn === 'pause' && ['levels', 'controls', 'settings', 'confirm'].includes(modal)) pauseGame();
+  else if (modalReturn === 'pause' && ['levels', 'controls', 'settings', 'wardrobe', 'confirm'].includes(modal)) pauseGame();
   else hide();
  }
 
  for (const [id, fn] of Object.entries({
   reset, volume: toggleMute, settingsBtn: () => openSettings('game'), full: fullScreen, menu: pauseGame, close: back,
   start: () => launch(data.current), browse: () => levels(partOf(data.current), 'home'),
-  homeSettings: () => openSettings('home'), homeGear: () => openSettings('home'),
+  closet: () => wardrobe('home'), homeSettings: () => openSettings('home'), homeGear: () => openSettings('home'),
   guide: () => controls('home'), again: confirmNew, homeAudio: toggleMute, homeFull: fullScreen
  })) {
   $(id).onclick = e => { e.currentTarget.blur(); wake(); fn(); };
@@ -2864,6 +2863,7 @@ input[type="range"]::-moz-range-thumb{
   }
   requestAnimationFrame(frame);
  }
+
 
 
 
