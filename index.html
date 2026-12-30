@@ -295,20 +295,15 @@ kbd+kbd{margin-left:-.28em}
 .settingLabel strong{font:500 1.02em var(--font-body);color:#eceae0}
 .settingLabel span{font-size:.82em;color:#9ea199}
 .settingCtrl{display:flex;align-items:center;gap:.8em;flex-shrink:0}
-.rangeWrap{display:flex;align-items:center;gap:.75em}
-.rangeVal{min-width:3.1em;text-align:right;font-size:.92em;color:#e3e1d8;font-variant-numeric:tabular-nums}
-input[type="range"]{
- -webkit-appearance:none;appearance:none;width:11.5em;height:.42em;
- background:#343835;border-radius:99px;outline:none;cursor:pointer;
+.volumeSteps{gap:.45em}
+.volumeSteps output{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;color:#eceae0}
+.volumeSteps button{
+ display:grid;place-items:center;width:max(44px,2em);height:max(44px,2em);touch-action:manipulation;
+ border:1px solid #4f524e;border-radius:.38em;background:#131615;color:#eceae0;font-size:1.25em;line-height:1;
 }
-input[type="range"]::-webkit-slider-thumb{
- -webkit-appearance:none;appearance:none;width:1.25em;height:1.25em;border-radius:50%;
- background:#e3e1d8;border:2px solid #d64138;cursor:pointer;
-}
-input[type="range"]::-moz-range-thumb{
- width:1.25em;height:1.25em;border-radius:50%;
- background:#e3e1d8;border:2px solid #d64138;cursor:pointer;
-}
+.volumeSteps button:enabled:hover,.volumeSteps button:focus-visible{border-color:#aaa99f}
+.volumeSteps button:enabled:active{background:#383c38}
+.volumeSteps button:disabled{opacity:.35;cursor:default}
 .segGroup{display:flex;gap:.35em}
 .segBtn{
  padding:.45em .85em;border:1px solid #4f524e;font-size:.88em;color:#c9c8bf;
@@ -353,7 +348,6 @@ input[type="range"]::-moz-range-thumb{
 #frame.touchActive #touch{bottom:max(1.5%,env(safe-area-inset-bottom));padding-inline:2.4%}
 @media(max-height:420px){#frame.touchActive #head{top:0;height:11%}}
 #panel{font-size:max(12px,1em);touch-action:pan-y;max-height:96%;overscroll-behavior:contain}
-#panel input{touch-action:none}
 #frame.touchActive #chapterName{font-size:max(11px,1em)}
 #overlay{grid-template-rows:minmax(0,1fr)}
 @media(max-height:460px){
@@ -1116,6 +1110,8 @@ input[type="range"]::-moz-range-thumb{
   "Devam et": "Continue",
   "Duraklatıldı": "Paused",
   "Efekt Sesi": "Effects volume",
+  "Efekt sesini azalt": "Decrease effects volume",
+  "Efekt sesini artır": "Increase effects volume",
   "Adım, zıplama ve tuzak sesleri": "Footsteps, jumps and traps",
   "Buton Boyutu": "Button size",
   "Dokunmatik yürüme ve zıplama tuşları": "Movement and jump buttons",
@@ -1177,6 +1173,16 @@ input[type="range"]::-moz-range-thumb{
   $('frame').classList.toggle('leftHanded', mobileLayout() && data.leftHanded);
   AudioEngine.sync(data.muted, data.sfxVol);
   soundSymbol();
+  syncVolumeSteps();
+ }
+ function syncVolumeSteps() {
+  const ctrl = $('settingsBody').querySelector('.volumeSteps');
+  if (!ctrl) return;
+  const [minus, out, plus] = ctrl.children;
+  const pct = Math.round(data.sfxVol * 100);
+  out.value = pct + '%';
+  minus.disabled = pct === 0;
+  plus.disabled = pct === 100;
  }
 
  // =========================================================================
@@ -1216,7 +1222,7 @@ input[type="range"]::-moz-range-thumb{
   // 15
   {tag: "stepUp",events: [[489,"blink",2.1,1.03,0]],slabs: [{x: 795,y: 467,w: 194}],walls: [{x: 1094,y: 399,w: 44,h: 305}]},
   // 16
-  {tag: "underpass",echo:true,events: [],plates: [{x: 550,y: 545,kind: "under"}],slabs: [{x: 792,y: 538,w: 210}]},
+  {tag: "underpass",events: [],plates: [{x: 550,y: 545,kind: "under"}],slabs: [{x: 792,y: 538,w: 210}]},
   // 17
   {tag: "chaseSaw",saws: [{x1: 234,y1: 483,x2: 1170,y2: 483,r: 24,speed: 524,rushOnArm: true}],plates: [{x: 627,y: 517,kind: "real"}],slabs: [{x: 771,y: 455,w: 166,conveyor: -120}],events: [[879,"pop",1114,574,74]]},
   // 18
@@ -1238,7 +1244,7 @@ input[type="range"]::-moz-range-thumb{
   // 26
   {tag: "chaserWall",chaserWall: {startX: 291,speed: 228,startOnArm: true},slabs: [{x: 762,y: 416,w: 142},{x: 951,y: 367,w: 141,crumble: 0.51}],plates: [{x: 457,y: 517,kind: "real"}],walls: [{x: 1109,y: 357,w: 38,h: 351}],events: [[850,"belt",1092,1340,574,-307]]},
   // 27
-  {tag: "reflection",echo:true,events: [[775,"fold"]],slabs: [{x: 735,y: 443,w: 115},{x: 945,y: 368,w: 122}]},
+  {tag: "reflection",events: [[775,"fold"]],slabs: [{x: 735,y: 443,w: 115},{x: 945,y: 368,w: 122}]},
   // 28
   {tag: "steamLift",events: [["plate","slide",0,929,308,233]],plates: [{x: 785,y: 520,kind: "real",ride: 0}],slabs: [{x: 702,y: 520,w: 166}],walls: [{x: 1107,y: 328,w: 38,h: 380}]},
   // 29
@@ -1268,7 +1274,7 @@ input[type="range"]::-moz-range-thumb{
   // 41
   {tag: "counterweight",events: [["plate","slide",1,938,350,208]],slabs: [{x: 740,y: 457,w: 143,sink: {speed: 137,rise: 98,maxY: 623}},{x: 946,y: 534,w: 120}],plates: [{x: 810,y: 457,kind: "real",ride: 0}],walls: [{x: 1097,y: 364,w: 38,h: 344}]},
   // 42
-  {tag: "baitSwitch",echo:true,events: [[-339,"decoy"],["plate","belt",392,710,517,-212]],plates: [{x: 462,y: 517,kind: "real",spikeOnStep: true},{x: 639,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 779,y: 524,w: 153},{x: 947,y: 419,w: 120,hidden: true}],popSpikes: [{x: 1170,w: 54,y: 574,triggerX: 1185,triggerDist: 65}]},
+  {tag: "baitSwitch",events: [[-339,"decoy"],["plate","belt",392,710,517,-212]],plates: [{x: 462,y: 517,kind: "real",spikeOnStep: true},{x: 639,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 779,y: 524,w: 153},{x: 947,y: 419,w: 120,hidden: true}],popSpikes: [{x: 1170,w: 54,y: 574,triggerX: 1185,triggerDist: 65}]},
   // 43
   {tag: "volley",events: [["plate","cross",483,386]],plates: [{x: 478,y: 517,kind: "real"}],slabs: [{x: 816,y: 407,w: 141},{x: 968,y: 540,w: 108}],popSpikes: [{x: 601,w: 54,y: 517,triggerX: 616,triggerDist: 65}],walls: [{x: 1109,y: 403,w: 38,h: 305}]},
   // 44
@@ -1312,7 +1318,7 @@ input[type="range"]::-moz-range-thumb{
   // 63
   {tag: "returnTicket",events: [["plate","move",166,638],["deck","pop",321,638,99]],plates: [{x: 983,y: 365,kind: "real",ride: 1},{x: 478,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 746,y: 436,w: 110},{x: 910,y: 365,w: 148}],saws: [{x1: 698,y1: 300,x2: 895,y2: 403,r: 22,speed: 1.94}]},
   // 64
-  {tag: "emptyThreat",echo:true,events: [[706,"bridge"],[881,"retract"]],slabs: [{x: 948,y: 526,w: 140}],plates: [{x: 465,y: 638,kind: "real"}],ceilSpikes: [[752,118]],popSpikes: [{x: 1186,w: 54,y: 574,triggerX: 1201,triggerDist: 65}]},
+  {tag: "emptyThreat",events: [[706,"bridge"],[881,"retract"]],slabs: [{x: 948,y: 526,w: 140}],plates: [{x: 465,y: 638,kind: "real"}],ceilSpikes: [[752,118]],popSpikes: [{x: 1186,w: 54,y: 574,triggerX: 1201,triggerDist: 65}]},
   // 65
   {tag: "headwind",events: [["plate","lift"],[757,"heavy"]],slabs: [{x: 848,y: 447,w: 140}],walls: [{x: 753,y: 312,w: 38,h: 396}],plates: [{x: 447,y: 517,kind: "real"}],lasers: [{x: 1060,top: 93,bottom: 703,period: 2.79,onDur: 1.29,phase: 0.29}]},
   // 66
@@ -1326,7 +1332,7 @@ input[type="range"]::-moz-range-thumb{
   // 70
   {tag: "doorstep",events: [["plate","trade",890,446],["threshold","balcony",598,350]],slabs: [{x: 798,y: 446,w: 186}],plates: [{x: 469,y: 517,kind: "real"}],saws: [{x1: 1004,y1: 437,x2: 1195,y2: 521,r: 22,speed: 2}]},
   // 71
-  {tag: "whiplash",events: [[675,"belt",714,1072,485,-378],[932,"press",1146,83,574,937]],slabs: [{x: 714,y: 485,w: 358}],plates: [{x: 477,y: 517,kind: "real"}],lasers: [{x: 914,top: 93,bottom: 703,period: 3.15,onDur: 1.15,phase: 0}]},
+  {tag: "whiplash",ceilingDrop: {x: 417,w: 140,count: 6,floorY: 517,duration: .88},events: [[675,"belt",714,1072,485,-378],[932,"press",1146,83,574,937]],slabs: [{x: 714,y: 485,w: 358}],plates: [{x: 477,y: 517,kind: "real"}],lasers: [{x: 914,top: 93,bottom: 703,period: 3.15,onDur: 1.15,phase: 0}]},
   // 72
   {tag: "freeFall",events: [[885,"shatter",1,930,559,145],[1027,"pop",1202,574,47]],slabs: [{x: 733,y: 413,w: 119},{x: 925,y: 324,w: 167}],plates: [{x: 792,y: 413,kind: "real",ride: 0}],ceilSpikes: [[949,138]]},
   // 73
@@ -1340,7 +1346,7 @@ input[type="range"]::-moz-range-thumb{
   // 77
   {tag: "revolvingExit",events: [["slam","move",116,638],["plate","wave",159,638,323,624]],door: {fakeOpen: true},plates: [{x: 851,y: 434,kind: "real",ride: 0}],slabs: [{x: 748,y: 434,w: 206}],lasers: [{x: 731,top: 93,bottom: 703,period: 2.58,onDur: 1.19,phase: 0}]},
   // 78
-  {tag: "shortcut",echo:true,events: [[595,"double"],[918,"lid",978,1330,411]],slabs: [],plates: [{x: 490,y: 517,kind: "real"}],popSpikes: [{x: 1166,w: 54,y: 574,triggerX: 1181,triggerDist: 65}]},
+  {tag: "shortcut",events: [[595,"double"],[918,"lid",978,1330,411]],slabs: [],plates: [{x: 490,y: 517,kind: "real"}],popSpikes: [{x: 1166,w: 54,y: 574,triggerX: 1181,triggerDist: 65}]},
   // 79
   {tag: "pendulum",events: [["plate","slide",0,941,510,175],[955,"reverse"]],slabs: [{x: 706,y: 510,w: 147}],plates: [{x: 780,y: 510,kind: "real",ride: 0}],saws: [{x1: 914,y1: 297,x2: 914,y2: 520,r: 22,speed: 2.52}],walls: [{x: 1120,y: 494,w: 38,h: 214}]},
   // 80
@@ -1390,11 +1396,11 @@ input[type="range"]::-moz-range-thumb{
   // 102
   {tag: "drawbridge",plates: [{x: 444,y: 517,kind: "fake",spikeOnStep: true},{x: 644,y: 517,kind: "real"}],slabs: [{x: 763,y: 443,w: 267}],events: [["plate","split",0,116,86],[800,"press",983,82,529,793]],walls: [{x: 1118,y: 438,w: 42,h: 270}]},
   // 103
-  {tag: "scanLine",echo:true,plates: [{x: 545,y: 545,kind: "under"}],slabs: [{x: 736,y: 548,w: 145},{x: 946,y: 466,w: 134}],scans: [{x: 753,end: 1034,y: 390,dy: 109,speed: 2.2,phase: 0}],events: [[856,"belt",1094,1340,574,-250],["threshold","feint"]]},
+  {tag: "scanLine",plates: [{x: 545,y: 545,kind: "under"}],slabs: [{x: 736,y: 548,w: 145},{x: 946,y: 466,w: 134}],scans: [{x: 753,end: 1034,y: 390,dy: 109,speed: 2.2,phase: 0}],events: [[856,"belt",1094,1340,574,-250],["threshold","feint"]]},
   // 104
-  {tag: "liftOff",plates: [{x: 829,y: 498,kind: "real",ride: 0}],slabs: [{x: 746,y: 498,w: 166},{x: 970,y: 465,w: 103,fake: true}],walls: [{x: 922,y: 326,w: 42,h: 382}],events: [["plate","slide",0,735,338,191],[898,"spring",1104,574,922],[1042,"balcony",1270,382]]},
+  {tag: "liftOff",plates: [{x: 829,y: 498,kind: "real",ride: 0}],slabs: [{x: 746,y: 498,w: 166},{x: 970,y: 465,w: 103,fake: true}],walls: [{x: 922,y: 326,w: 42,h: 382}],events: [["plate","slide",0,735,338,191],[898,"spring",1104,574,80,922],[1042,"balcony",1270,382]]},
   // 105
-  {tag: "carousel",plates: [{x: 525,y: 517,kind: "real"}],slabs: [{x: 767,y: 496,w: 170},{x: 949,y: 446,w: 129}],events: [["plate","orbit",0,80,63,1.8],[777,"wall",1111,474,50,100]],lasers: [{x: 965,top: 96,bottom: 680,period: 3.3,onDur: 1.15,phase: 0.53}]},
+  {tag: "carousel",ceilingDrop: {x: 485,w: 162,count: 7,floorY: 517,duration: .96},plates: [{x: 525,y: 517,kind: "real"}],slabs: [{x: 767,y: 496,w: 170},{x: 949,y: 446,w: 129}],events: [["plate","orbit",0,80,63,1.8],[777,"wall",1111,474,50,100]],lasers: [{x: 965,top: 96,bottom: 680,period: 3.3,onDur: 1.15,phase: 0.53}]},
   // 106
   {tag: "switchback",plates: [{x: 502,y: 517,kind: "fake",spikeOnStep: true},{x: 1183,y: 574,kind: "real"}],slabs: [{x: 756,y: 445,w: 142},{x: 954,y: 506,w: 126}],events: [["plate","move",187,638],["return","shatter",0,726,548,165],["deck","pop",355,638,94]],saws: [{x1: 998,y1: 413,r: 23,speed: 2.66,phase: 0,swing: {len: 310,arc: 0.36}}]},
   // 107
@@ -1522,7 +1528,7 @@ input[type="range"]::-moz-range-thumb{
    armed: false,
    reverseActive: false, revFlash: 0,
    lowGrav: false, doubleJump: false, fly: false, 
-   countdown: 0,
+   countdown: 0, countdownMax: 0,
    slabs,
    plates,
    door,
@@ -1544,7 +1550,7 @@ input[type="range"]::-moz-range-thumb{
    bridge: false,
    roof: !!room.roof,
    air: 0, footstep: 0, turn: 0,
-   puffs: [], echoTrail: room.echo ? [] : null, echoTick:0
+   puffs: []
   };
 
   P = { x: 187, y: 638, vx: 0, vy: 0, on: 'floor', face: 1, walk: 0, up: false };
@@ -1732,7 +1738,7 @@ input[type="range"]::-moz-range-thumb{
    case 'fly':L.fly=true;break;
    case 'heavy':L.lowGrav=false;L.fly=false;break;
    case 'double':L.doubleJump=true;L.air=1;break;
-   case 'timer':L.countdown=a;break;
+   case 'timer':startCountdown(a);break;
    case 'press':L.dropBlocks.push({x:a,w:b,topY:155,curY:155,bottomY:c,speed:d,state:'fall',returnAfter:.55});break;
    case 'beam':L.ray={x:a,top:b,bottom:c,period:d,onDur:e,start:L.t};break;
    case 'wave':L.wave={x:a,y:b,v:c,until:d,start:L.t};break;
@@ -1760,6 +1766,18 @@ input[type="range"]::-moz-range-thumb{
  }
  function scanY(b){return b.y+b.dy*sin(b.speed*L.t+b.phase)}
  function pulseX(){const w=L.wave;return patrol(w.x,w.until,w.v,L.t-w.start)}
+
+ function startCountdown(seconds) {
+  L.countdownMax = L.countdown = seconds;
+ }
+
+ // Plate-driven ceiling teeth. Render and collision share the same simulation position.
+ function ceilingEdge(drop) {
+  const t = L.armed ? L.t - L.armT : 0;
+  const down = lim(t / drop.duration);
+  const up = lim((t - drop.duration - .24) / .68);
+  return lerp(136, drop.floorY - 42, down * down * (1 - up * (2 - up)));
+ }
 
  function tickTraps(dt) {
   roomBeat();
@@ -2208,6 +2226,11 @@ input[type="range"]::-moz-range-thumb{
   for(const [x,w] of L.ceilSpikes){
    if(teethHit(x,L.roof?160:204,w,max(4,floor(w/22)),L.roof?54:58,true)){perish('spike');return}
   }
+  if (room.ceilingDrop) {
+   const drop = room.ceilingDrop, edge = ceilingEdge(drop);
+   if (teethHit(drop.x, edge, drop.w, drop.count, 42, true) ||
+       hits(drop.x, 88, drop.w, edge - 88)) { perish('spike'); return; }
+  }
   for(const ps of L.popSpikes){
    if(ps.popped && ps.hNow>=10 && teethHit(ps.x,ps.y,ps.w,max(2,floor(ps.w/15)),ps.hNow,!!ps.invert)){
     perish('popSpike');return
@@ -2255,7 +2278,7 @@ input[type="range"]::-moz-range-thumb{
       addPuff(pl.curX, 517, '#3c3e3a', 14);
      }
     } else if (pl.kind === 'timer') {
-     L.countdown = pl.timerSec || 4.1;
+     startCountdown(pl.timerSec || 4.1);
      pl.pressed = true; arm(true);
     } else if (pl.kind === 'reverse') {
      if (!pl.pressed) {
@@ -2315,15 +2338,6 @@ input[type="range"]::-moz-range-thumb{
   if(L.dead)return;
   move(dt);
   if (L.dead) return;
-  if(L.echoTrail&&(L.echoTick||P.vx||!P.on)){
-   const tick=L.echoTick++,i=tick%180;
-   if(tick>=180){
-    L.shadow=L.echoTrail[i];
-    const ghost=L.shadow;
-    if(abs(P.x-ghost.x)<16 && abs(P.y-ghost.y)<49){perish('echo');return}
-   }
-   L.echoTrail[i]={...P};
-  }
   checkPlates();
 
   // Check exit door entry!
@@ -2757,11 +2771,6 @@ input[type="range"]::-moz-range-thumb{
     const dx=(i%2?-1:1)*(9+t*(26+3*i));
     rect(dx,-6-sin(t*3.14)*(5+i%4*5),4,3,i%4?grey:'#ab9b88')
    }
-  }else if(cause==='echo'){
-   for(let i=0;i<5;i++){
-    c.globalAlpha=a*.65;c.strokeStyle=i%2?red:grey;c.lineWidth=2;
-    c.beginPath();c.ellipse(0,-30,3+33*t+i*2,6+35*t+i*3,0,0,TAU);c.stroke()
-   }
   }else{
    for(let i=0;i<15;i++){
     const dx=sin(i*1.9)*(5+t*49),dy=-9-(i%6)*4-t*(74+i*3)+t*t*86;
@@ -2791,6 +2800,13 @@ input[type="range"]::-moz-range-thumb{
   for (const [sx, sw] of L.ceilSpikes) {
    if (!L.roof) rect(sx - 2, 88, sw + 4, 118, black);
    drawSpikes(sx, L.roof ? 160 : 204, sw, max(4, floor(sw / 22)), L.roof ? 54 : 58, true);
+  }
+  if (room.ceilingDrop) {
+   const drop = room.ceilingDrop, edge = ceilingEdge(drop);
+   rect(drop.x, 88, drop.w, edge - 88, black);
+   rect(drop.x + 4, 88, drop.w - 8, edge - 96, '#222522');
+   drawSpikes(drop.x, edge, drop.w, drop.count, 42, true);
+   rect(drop.x, edge - 4, drop.w, 4, L.armed && edge > 136 ? '#bd4437' : '#52554f');
   }
 
   if (L.bridge) {
@@ -2851,7 +2867,7 @@ input[type="range"]::-moz-range-thumb{
    c.restore();
   }
 
-  if (L.countdown > 0) meter(L.door.x, L.door.y - 147, 94, L.countdown / (L.plates[0]?.timerSec || 4));
+  if (L.countdown > 0) meter(L.door.x, L.door.y - 147, 94, L.countdown / L.countdownMax);
   if (L.doubleJump && L.armed && L.air > 0 && !P.on) dot(P.x, P.y - 68, 3.5, '#c8342a');
 
   // Particle puffs
@@ -2861,16 +2877,6 @@ input[type="range"]::-moz-range-thumb{
   }
   c.globalAlpha = 1;
 
-  if(L.shadow){
-   const e=L.shadow;
-   for(let j=3;j>=1;j--){
-    const past=L.echoTrail[(L.echoTick-1+j*4)%180];
-    if(!past)continue;
-    c.save();c.globalAlpha=.09*(4-j);person(past,0);c.restore();
-   }
-   c.save();c.globalAlpha=.86;c.shadowColor='#da473d';c.shadowBlur=5;person(e,0);c.restore();
-   line(e.x+e.face*2,e.y-55,e.x+e.face*8,e.y-55,'#ff5848',3);
-  }
   drawImpact();
   if (L.dead <= 0) person(P);
   c.restore();
@@ -2927,6 +2933,9 @@ input[type="range"]::-moz-range-thumb{
  btnJump.addEventListener('pointercancel', clearJump);
  btnJump.addEventListener('lostpointercapture', clearJump);
 
+ const canFullscreen = typeof document.documentElement.requestFullscreen === 'function' &&
+  document.fullscreenEnabled !== false;
+ for (const id of ['full', 'homeFull', 'rotateLockBtn']) $(id).hidden = !canFullscreen;
  $('rotateLockBtn').onclick = async () => {
   wake();
   try {
@@ -2950,7 +2959,7 @@ input[type="range"]::-moz-range-thumb{
  }
  function fullScreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  else if (document.documentElement.requestFullscreen) {
+  else if (canFullscreen) {
    document.documentElement.requestFullscreen().then(() => {
     if (mobileLayout() && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
    }).catch(() => {});
@@ -3078,22 +3087,25 @@ input[type="range"]::-moz-range-thumb{
   show(T('Ayarlar'), '', 'settings');
   const box = $('settingsBody'); box.hidden = false;
 
-  const makeSlider = (label, desc, val, onChange) => {
+  {
    const row = document.createElement('div'); row.className = 'settingRow';
    const lbl = document.createElement('div'); lbl.className = 'settingLabel';
-   lbl.innerHTML = `<strong>${label}</strong><span>${desc}</span>`;
-   const ctrl = document.createElement('div'); ctrl.className = 'settingCtrl rangeWrap';
-   const inp = document.createElement('input');
-   inp.type = 'range'; inp.step='5'; inp.setAttribute('aria-label',label); inp.min = '0'; inp.max = '100'; inp.value = String(Math.round(val * 100));
-   const out = document.createElement('span'); out.className = 'rangeVal'; out.textContent = inp.value + '%';
-   inp.oninput = () => { inp.value=String(5*Math.round(Number(inp.value)/5)); out.textContent = inp.value + '%'; onChange(Number(inp.value) / 100); };
-   ctrl.append(inp, out); row.append(lbl, ctrl); box.append(row);
-  };
-
-  makeSlider(T('Efekt Sesi'), T('Adım, zıplama ve tuzak sesleri'), data.sfxVol, v => {
-   data.sfxVol = v; if (v > 0 && data.muted) data.muted = false;
-   applySettings(); wake(); noise('click'); save();
-  });
+   lbl.innerHTML = `<strong>${T('Efekt Sesi')}</strong><span>${T('Adım, zıplama ve tuzak sesleri')}</span>`;
+   const ctrl = document.createElement('div'); ctrl.className = 'settingCtrl volumeSteps';
+   ctrl.setAttribute('role','group'); ctrl.setAttribute('aria-label',T('Efekt Sesi'));
+   ctrl.innerHTML = '<button type="button">−</button><output aria-live="polite"></output><button type="button">+</button>';
+   const [minus, , plus] = ctrl.children;
+   for (const [btn,delta,label] of [[minus,-5,'Efekt sesini azalt'],[plus,5,'Efekt sesini artır']]) {
+    btn.setAttribute('aria-label',T(label));
+    btn.onclick = () => {
+     data.sfxVol = lim(Math.round(data.sfxVol * 100) + delta, 0, 100) / 100;
+     if (data.sfxVol > 0) data.muted = false;
+     applySettings(); wake(); noise('click'); save();
+    };
+   }
+   row.append(lbl, ctrl); box.append(row);
+   syncVolumeSteps();
+  }
 
   function options(key,label,desc,items){
    const row=document.createElement('div');row.className='settingRow';
