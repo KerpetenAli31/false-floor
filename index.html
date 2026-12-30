@@ -364,6 +364,16 @@ input[type="range"]::-moz-range-thumb{
  #choices button{height:2.45em}
  #buttons{margin-top:.9em}
 }
+#panel:has(#settingsBody:not([hidden])){padding-block:1.25em}
+#settingsBody{gap:.6em;margin-top:.75em}
+#settingsBody .settingRow{padding-block:.55em}
+@media(max-height:470px){
+ #panel:has(#settingsBody:not([hidden])){padding-block:.75em}
+ #settingsBody{gap:.28em;margin-top:.35em}
+ #settingsBody .settingRow{padding-block:.21em}
+ #settingsBody .segBtn{padding:.33em .74em}
+ #settingsBody:not([hidden])~#buttons{margin-top:.52em}
+}
 </style>
 </head>
 <body>
@@ -569,8 +579,9 @@ input[type="range"]::-moz-range-thumb{
    { drone: [55.0, 73.42], notes: [220.0, 261.63, 293.66, 349.23, 440.0, 174.61] }
   ];
 
-  function ensure() {
-   if (state.muted) return false;
+  let primed=false;
+  function ensure(gesture=false) {
+   if (state.muted && !gesture) return false;
    try {
     if (!ac) {
      const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -602,7 +613,14 @@ input[type="range"]::-moz-range-thumb{
      const fbFlt = ac.createBiquadFilter(); fbFlt.type = 'lowpass'; fbFlt.frequency.value = 850;
      delayNode.connect(fbFlt); fbFlt.connect(fb); fb.connect(delayNode); fbFlt.connect(musicGain);
     }
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    const locked = ac.state === 'suspended' || ac.state === 'interrupted';
+    if(locked)ac.resume().catch(()=>{primed=false});
+    if(gesture && (!primed||locked)){
+     const silent=ac.createBufferSource();
+     silent.buffer=ac.createBuffer(1,32,ac.sampleRate);
+     silent.connect(ac.destination);silent.onended=()=>silent.disconnect();
+     silent.start(0);primed=true;
+    }
     if (!musicStarted) startMusic();
     return true;
    } catch { return false; }
@@ -1031,19 +1049,108 @@ input[type="range"]::-moz-range-thumb{
  data.current = lim(data.current | 0, 1, TOTAL);
  data.access = max(data.access || 1, data.current, ...data.done);
  if (!['sm', 'md', 'lg'].includes(data.btnSize)) data.btnSize = 'md';
- data.musicVol = lim(Number(data.musicVol ?? 0.30), 0, 1);
- data.sfxVol = lim(Number(data.sfxVol ?? 0.75), 0, 1);
+ const snapVolume=(value,fallback)=>Number.isFinite(value)?Math.round(lim(value)*20)/20:fallback;
+ data.musicVol=snapVolume(data.musicVol,.3);
+ data.sfxVol=snapVolume(data.sfxVol,.75);
  data.shake = data.shake !== false;
  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch {} };
 
  const noise = (k, e) => AudioEngine.play(k, e);
- const wake = () => { AudioEngine.ensure(); AudioEngine.sync(data.muted, data.musicVol, data.sfxVol); };
+ const wake = () => { AudioEngine.ensure(true); AudioEngine.sync(data.muted, data.musicVol, data.sfxVol); };
+ const unlock = () => { if(!document.hidden) AudioEngine.ensure(true) };
+ for(const evt of ['pointerdown','touchstart','touchend','keydown','click'])window.addEventListener(evt,unlock,{capture:true,passive:true});
  const isSilent = () => data.muted || (data.musicVol <= 0.001 && data.sfxVol <= 0.001);
 
+ if(!['tr','en'].includes(data.lang))data.lang=/^tr(?:-|$)/i.test(navigator.language||'')?'tr':'en';
+ const EN={
+  "Masum": "Innocent",
+  "Güvenme": "Don't Trust",
+  "Ters Köşe": "Plot Twist",
+  "Yersen": "Yeah Right",
+  "Son Şaka": "Last Joke",
+  "Telefonu Yan Çevir": "Rotate Your Phone",
+  "False Floor yatay ekranda en rahat şekilde oynanır.": "False Floor plays best in landscape mode.",
+  "Tam Ekran & Yatay": "Full Screen & Landscape",
+  "Yine de devam et": "Continue anyway",
+  "False Floor — trol platform oyunu": "False Floor — troll platformer",
+  "Ölüm sayısı": "Deaths",
+  "Oyun araçları": "Game controls",
+  "Bölümü yeniden başlat": "Restart level",
+  "Baştan (R)": "Restart (R)",
+  "Ses": "Sound",
+  "Ses (M)": "Sound (M)",
+  "Sesi aç": "Unmute",
+  "Sesi kapat": "Mute",
+  "Ayarlar": "Settings",
+  "Tam ekran": "Full screen",
+  "Tam ekran (F)": "Full screen (F)",
+  "Duraklat": "Pause",
+  "Duraklat (Esc)": "Pause (Esc)",
+  "Dokunmatik kontroller": "Touch controls",
+  "Sol": "Left",
+  "Sağ": "Right",
+  "Zıpla": "Jump",
+  "Ana menü": "Main menu",
+  "Başla": "Start",
+  "Bölümler": "Levels",
+  "Kontroller": "Controls",
+  "Yeni oyun": "New game",
+  "Hızlı araçlar": "Quick controls",
+  "Kapat": "Close",
+  "Devam et": "Continue",
+  "Duraklatıldı": "Paused",
+  "Müzik Sesi": "Music volume",
+  "Kasvetli ortam müziği": "Ambient music",
+  "Efekt Sesi": "Effects volume",
+  "Adım, zıplama ve tuzak sesleri": "Footsteps, jumps and traps",
+  "Buton Boyutu": "Button size",
+  "Dokunmatik yürüme ve zıplama tuşları": "Movement and jump buttons",
+  "Yazı Boyutu": "Text size",
+  "Menüler ve kısım adı": "Menus and part name",
+  "Ekran Sarsıntısı": "Screen shake",
+  "Tuzak, pres ve ölüm titreşimleri": "Traps, crushers and deaths",
+  "Küçük": "Small",
+  "Orta": "Medium",
+  "Büyük": "Large",
+  "Açık": "On",
+  "Kapalı": "Off",
+  "Geri": "Back",
+  "Tüm bölüm kaydın ve ölüm sayacın sıfırlanacak.": "Your level progress and death count will be reset.",
+  "Vazgeç": "Cancel",
+  "Sıfırla ve başla": "Reset and start",
+  "Sonraki kısım": "Next part",
+  "Son şaka bitti.": "The last joke is over.",
+  "Son kapı açıldı.": "The final door is open.",
+  "Beş kısım. Yüz oda tamamlandı.": "Five parts. All 100 rooms cleared.",
+  "Eksikleri tamamla": "Play remaining levels",
+  "Tekrar oyna": "Play again",
+  "Dil": "Language",
+  "   ·   Bölüm ": "   ·   Level ",
+  " tamamlandı   ·   ": " completed   ·   ",
+  " geçildi": " cleared",
+  " bölüm tamamlandı.": " levels completed.",
+  "\nToplam ölüm: ": "\nTotal deaths: ",
+  "Bilgisayar\nA D / ← →    Yürü      ·    Space / W / ↑    Zıpla\nR            Baştan    ·    M                Ses\nF            Tam ekran ·    Esc / P          Duraklat\n\nTelefon (Yatay Ekran)\nSol alt      ← → Yürü  ·    Sağ alt          ↑ Zıpla": "Computer\nA D / ← →    Walk  ·  Space / W / ↑    Jump\nR    Restart  ·  M    Sound\nF    Full screen  ·  Esc / P    Pause\n\nPhone (landscape)\nBottom left    ← → Walk  ·  Bottom right    ↑ Jump"
+};
+ const T=key=>data.lang==='en'?(EN[key]??key):key;
+ const deathsText=()=>data.deaths+(data.lang==='tr'?' ölüm':data.deaths===1?' death':' deaths');
+ const staticLabels=[...document.querySelectorAll('.rotateCard h2,.rotateCard p,.rotateActions button,#browse,#homeSettings,#guide,#again')].map(el=>[el,el.textContent]);
+ const attributes=[];
+ for(const el of document.querySelectorAll('[title],[aria-label]')){
+  for(const attr of ['title','aria-label'])if(el.hasAttribute(attr))attributes.push([el,attr,el.getAttribute(attr)]);
+ }
+ function language(){
+  document.documentElement.lang=data.lang;
+  document.title=data.lang==='tr'?'False Floor — 100 Oda':'False Floor — 100 Rooms';
+  for(const [el,src] of staticLabels)el.textContent=T(src);
+  for(const [el,key,src] of attributes)el.setAttribute(key,T(src));
+  $('startLabel').textContent=T(data.done.length||data.deaths||data.current!==1?'Devam et':'Başla');
+  soundSymbol();syncHUD();
+ }
  function soundSymbol() {
   const m = isSilent();
   $('soundPath').setAttribute('d', m ? 'M16 9L23 17M23 9L16 17' : 'M16 8Q21 13 16 18M20 4Q28 13 20 22');
-  $('volume').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat');
+  for(const id of ['volume','homeAudio'])$(id).setAttribute('aria-label', m ? T('Sesi aç') : T('Sesi kapat'));
   $('homeAudio').innerHTML = $('volume').innerHTML;
  }
  function applySettings() {
@@ -1062,7 +1169,7 @@ input[type="range"]::-moz-range-thumb{
   // 1
   {tag: "exitPit",pitCuts: [{surface: "exit",x1: 1165,x2: 1244,triggerX: 1165,triggerDist: 55}]},
   // 2
-  {tag: "slabDodge",slabs: [{x: 776,y: 462,w: 183,dodge: {triggerX: 678,dx: 110,dy: 0,speed: 590}}]},
+  {tag: "slabDodge",slabs: [{x: 776,y: 491,w: 171,dodge: {triggerX: 673,dx: 94,dy: -74,speed: 410}}],plates: [{x: 608,y: 517,kind: "real"}]},
   // 3
   {tag: "politeShutter",events: [["threshold","feint"]]},
   // 4
@@ -1080,21 +1187,21 @@ input[type="range"]::-moz-range-thumb{
   // 10
   {tag: "plateRunaway",plates: [{x: 625,y: 517,kind: "runaway",triggerDist: 116,moveToX: 268,moveToY: 638}]},
   // 11
-  {tag: "shortFuse",events: [],slabs: [{x: 752,y: 435,w: 110,crumble: 0.39},{x: 934,y: 341,w: 130,crumble: 0.48}]},
+  {tag: "shortFuse",events: [["plate","slide",1,992,404,276]],slabs: [{x: 743,y: 490,w: 152,crumble: 0.46},{x: 977,y: 382,w: 127}],plates: [{x: 819,y: 490,kind: "real",ride: 0}],walls: [{x: 1130,y: 408,w: 45,h: 300}]},
   // 12
   {tag: "trollSpring",ceilSpikes: [[548,128]],springs: [{x: 612,y: 517,w: 52,power: 1180,hidden: true}]},
   // 13
   {tag: "suddenStair",events: [[-255,"wall",330,542,58,96]],plates: [{x: 357,y: 542,kind: "real"}]},
   // 14
-  {tag: "fakeSlab",slabs: [{x: 746,y: 423,w: 191,fake: true},{x: 760,y: 522,w: 137}],plates: [{x: 504,y: 517,kind: "real"}]},
+  {tag: "fakeSlab",slabs: [{x: 776,y: 401,w: 233,fake: true},{x: 822,y: 528,w: 201,conveyor: -222}],plates: [{x: 900,y: 528,kind: "real"}],events: [["plate","balcony",1263,434]]},
   // 15
-  {tag: "stepUp",events: [["plate","balcony",1264,449]],slabs: [{x: 834,y: 489,w: 196}]},
+  {tag: "stepUp",events: [[489,"blink",2.1,1.03,0]],slabs: [{x: 795,y: 467,w: 194}],walls: [{x: 1094,y: 389,w: 44,h: 315}]},
   // 16
   {tag: "underpass",events: [],plates: [{x: 550,y: 545,kind: "under"}],slabs: [{x: 792,y: 538,w: 210}]},
   // 17
-  {tag: "chaseSaw",saws: [{x1: 885,y1: 490,x2: 351,y2: 490,r: 22,speed: 402,rushOnArm: true}],plates: [{x: 590,y: 517,kind: "real"}],slabs: [{x: 800,y: 389,w: 177}]},
+  {tag: "chaseSaw",saws: [{x1: 234,y1: 483,x2: 1170,y2: 483,r: 24,speed: 524,rushOnArm: true}],plates: [{x: 627,y: 517,kind: "real"}],slabs: [{x: 771,y: 455,w: 166,conveyor: -120}],events: [[879,"pop",1114,574,74]]},
   // 18
-  {tag: "moonBoots",events: [["plate","balcony",1139,315]],plates: [{x: 550,y: 517,kind: "lowGrav"}],slabs: [{x: 771,y: 310,w: 127}]},
+  {tag: "moonBoots",events: [],plates: [{x: 483,y: 517,kind: "lowGrav"}],slabs: [],walls: [{x: 861,y: 328,w: 59,h: 381}],ceilSpikes: [[952,104]]},
   // 19
   {tag: "wrongWay",events: [["plate","belt",395,710,517,-185]],plates: [{x: 463,y: 517,kind: "real"}],slabs: [{x: 775,y: 495,w: 202}]},
   // 20
@@ -1102,7 +1209,7 @@ input[type="range"]::-moz-range-thumb{
   // 21
   {tag: "hiddenSlab",slabs: [{x: 756,y: 470,w: 125,hidden: true},{x: 955,y: 390,w: 118,hidden: true}],plates: [{x: 629,y: 517,kind: "real"}]},
   // 22
-  {tag: "ceilingFlip",roof: true,plates: [{x: 550,y: 517,kind: "flip"}],door: {invert: true},ceilSpikes: [[805,110]]},
+  {tag: "ceilingFlip",roof: true,plates: [{x: 606,y: 517,kind: "flip"}],door: {invert: true},ceilSpikes: [[772,93]],events: [[990,"wall",1158,161,56,117]]},
   // 23
   {tag: "trapdoor",events: [[535,"hole","deck",431,691]],slabs: [{x: 759,y: 514,w: 153}],plates: [{x: 492,y: 517,kind: "real"}]},
   // 24
@@ -1110,51 +1217,51 @@ input[type="range"]::-moz-range-thumb{
   // 25
   {tag: "openInvitation",events: [],door: {fakeOpen: true},slabs: [{x: 807,y: 470,w: 210}]},
   // 26
-  {tag: "chaserWall",chaserWall: {startX: 291,speed: 228,startOnArm: true},slabs: [{x: 726,y: 420,w: 141,crumble: 0.45},{x: 930,y: 339,w: 158}],plates: [{x: 457,y: 517,kind: "real"}],walls: [{x: 1109,y: 337,w: 38,h: 371}]},
+  {tag: "chaserWall",chaserWall: {startX: 291,speed: 228,startOnArm: true},slabs: [{x: 762,y: 416,w: 142},{x: 951,y: 367,w: 141,crumble: 0.51}],plates: [{x: 457,y: 517,kind: "real"}],walls: [{x: 1109,y: 337,w: 38,h: 371}],events: [[850,"belt",1092,1340,574,-307]]},
   // 27
   {tag: "reflection",events: [[775,"fold"]],slabs: [{x: 735,y: 443,w: 115},{x: 945,y: 368,w: 122}]},
   // 28
   {tag: "steamLift",events: [["plate","slide",0,929,308,233]],plates: [{x: 785,y: 520,kind: "real",ride: 0}],slabs: [{x: 702,y: 520,w: 166}],walls: [{x: 1107,y: 318,w: 38,h: 390}]},
   // 29
-  {tag: "invertedBridge",events: [[530,"scissor",500,405]],slabs: [{x: 767,y: 526,w: 119},{x: 966,y: 383,w: 115}],plates: [{x: 453,y: 517,kind: "real"}],popSpikes: [{x: 642,w: 54,y: 517,triggerX: 657,triggerDist: 65},{x: 1135,w: 54,y: 574,triggerX: 1150,triggerDist: 65}]},
+  {tag: "invertedBridge",events: [[622,"scissor",399,500]],slabs: [{x: 720,y: 385,w: 137},{x: 941,y: 514,w: 140}],plates: [{x: 436,y: 517,kind: "real"}],popSpikes: [],walls: [{x: 1093,y: 369,w: 44,h: 341}]},
   // 30
-  {tag: "plateOnSlab",plates: [{x: 550,y: 517,kind: "fake",dropDeckCut: [506,594]},{x: 913,y: 453,kind: "real"}],slabs: [{x: 823,y: 453,w: 181}]},
+  {tag: "plateOnSlab",plates: [{x: 621,y: 517,kind: "fake",spikeOnStep: true},{x: 933,y: 469,kind: "real",ride: 1}],slabs: [{x: 733,y: 398,w: 113,fake: true},{x: 827,y: 469,w: 179,moveX: {base: 827,amp: 78,speed: 2.2}}],events: [["plate","hole","exit",1140,1212]]},
   // 31
-  {tag: "springVault",springs: [{x: 655,y: 517,w: 68,power: 1125}],walls: [{x: 824,y: 286,w: 38,h: 422}],slabs: [{x: 928,y: 486,w: 140}],popSpikes: [],plates: [{x: 474,y: 517,kind: "real"}]},
+  {tag: "springVault",springs: [{x: 617,y: 517,w: 76,power: 1095}],walls: [{x: 787,y: 292,w: 44,h: 420}],slabs: [{x: 878,y: 492,w: 164}],popSpikes: [],plates: [{x: 1141,y: 574,kind: "real"}],events: [["plate","move",953,492]]},
   // 32
-  {tag: "lowClearance",events: [["plate","lid",635,1040,352]],plates: [{x: 461,y: 517,kind: "real"}],slabs: [{x: 761,y: 491,w: 120},{x: 974,y: 488,w: 114}]},
+  {tag: "lowClearance",events: [["plate","lid",601,1077,367]],plates: [{x: 517,y: 517,kind: "real"}],slabs: [{x: 739,y: 495,w: 148},{x: 937,y: 518,w: 132}],saws: [{x1: 806,y1: 466,x2: 1018,y2: 476,speed: 2.73,r: 22}]},
   // 33
-  {tag: "doubleJump",slabs: [],plates: [{x: 552,y: 638,kind: "doubleJump"}],walls: [{x: 959,y: 464,w: 38,h: 244}]},
+  {tag: "doubleJump",slabs: [],plates: [{x: 641,y: 517,kind: "doubleJump"}],walls: [{x: 840,y: 314,w: 66,h: 395}],events: [[955,"pop",1134,574,70]]},
   // 34
-  {tag: "deadCircuit",events: [[610,"off"]],plates: [{x: 471,y: 638,kind: "real"}],slabs: [{x: 834,y: 518,w: 135}],lasers: [{x: 725,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0},{x: 870,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0},{x: 1030,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0}]},
+  {tag: "deadCircuit",events: [[593,"off"],[866,"beam",1162,100,581,2.44,1.15]],plates: [{x: 524,y: 638,kind: "real"}],slabs: [{x: 755,y: 466,w: 162},{x: 958,y: 548,w: 110}],lasers: [{x: 725,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0},{x: 870,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0},{x: 1030,top: 93,bottom: 703,period: 10,onDur: 9,phase: 0}]},
   // 35
-  {tag: "skidStop",events: [["plate","ice"]],plates: [{x: 486,y: 517,kind: "real"}],popSpikes: [{x: 622,w: 54,y: 517,triggerX: 637,triggerDist: 65}],slabs: [{x: 808,y: 422,w: 147}]},
+  {tag: "skidStop",events: [["plate","ice"],[726,"slide",0,935,533,280]],plates: [{x: 495,y: 517,kind: "real"}],popSpikes: [{x: 622,w: 54,y: 517,triggerX: 637,triggerDist: 65}],slabs: [{x: 802,y: 433,w: 149}]},
   // 36
-  {tag: "thresholdRecoil",events: [["threshold","kick",708,-980]],slabs: [{x: 830,y: 494,w: 202}]},
+  {tag: "thresholdRecoil",events: [["threshold","kick",786,-1040]],slabs: [{x: 822,y: 495,w: 221}],lasers: [{x: 1060,top: 95,bottom: 688,period: 2.9,onDur: 1.17,phase: 0.58}]},
   // 37
-  {tag: "plateLift",events: [[-354,"steal",615,393]],plates: [{x: 559,y: 517,kind: "real"}],slabs: [{x: 543,y: 393,w: 144},{x: 816,y: 401,w: 197}]},
+  {tag: "plateLift",events: [[-345,"steal",631,395],["plate","press",815,103,486,925]],plates: [{x: 559,y: 517,kind: "real"}],slabs: [{x: 559,y: 395,w: 150},{x: 801,y: 486,w: 214}]},
   // 38
-  {tag: "pulsingLaser",lasers: [{x: 764,top: 93,bottom: 703,period: 2.84,onDur: 1.28,phase: 0.69},{x: 1050,top: 93,bottom: 703,period: 2.84,onDur: 1.25,phase: 2.1}],slabs: [{x: 804,y: 486,w: 193,conveyor: -129}],plates: [{x: 543,y: 545,kind: "under"}]},
+  {tag: "pulsingLaser",lasers: [{x: 765,top: 95,bottom: 688,period: 2.9,onDur: 1.17,phase: 0.42},{x: 1047,top: 95,bottom: 688,period: 2.9,onDur: 1.17,phase: 1.92}],slabs: [{x: 781,y: 499,w: 207,moveY: {base: 499,amp: 62,speed: 2.2}}],plates: [{x: 546,y: 545,kind: "under"},{x: 546,y: 517,kind: "fake",spikeOnStep: true}]},
   // 39
-  {tag: "spillway",events: [["plate","wave",1336,574,-327,1094]],slabs: [{x: 723,y: 422,w: 130},{x: 931,y: 544,w: 160}],plates: [{x: 1011,y: 544,kind: "real",ride: 1}]},
+  {tag: "spillway",events: [["plate","wave",1340,574,-315,1093]],slabs: [{x: 729,y: 443,w: 148},{x: 936,y: 558,w: 165,sink: {speed: 175,rise: 103,maxY: 628}}],plates: [{x: 803,y: 443,kind: "real",ride: 0}],walls: [{x: 1142,y: 487,w: 31,h: 87}]},
   // 40
   {tag: "trade",events: [["plate","trade",118,638]],slabs: [{x: 786,y: 480,w: 183}],popSpikes: [{x: 291,w: 54,y: 638,triggerX: 306,triggerDist: 65}]},
   // 41
   {tag: "counterweight",events: [["plate","slide",1,938,350,208]],slabs: [{x: 740,y: 457,w: 143,sink: {speed: 137,rise: 98,maxY: 623}},{x: 946,y: 534,w: 120}],plates: [{x: 810,y: 457,kind: "real",ride: 0}],walls: [{x: 1097,y: 364,w: 38,h: 344}]},
   // 42
-  {tag: "baitSwitch",events: [[-352,"decoy"]],plates: [{x: 462,y: 517,kind: "real",spikeOnStep: true},{x: 639,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 816,y: 433,w: 162}],popSpikes: [{x: 1170,w: 54,y: 574,triggerX: 1185,triggerDist: 65}]},
+  {tag: "baitSwitch",events: [[-339,"decoy"],["plate","belt",392,710,517,-212]],plates: [{x: 462,y: 517,kind: "real",spikeOnStep: true},{x: 639,y: 517,kind: "fake",spikeOnStep: true}],slabs: [{x: 779,y: 524,w: 153},{x: 947,y: 419,w: 120,hidden: true}],popSpikes: [{x: 1170,w: 54,y: 574,triggerX: 1185,triggerDist: 65}]},
   // 43
   {tag: "volley",events: [["plate","cross",483,386]],plates: [{x: 478,y: 517,kind: "real"}],slabs: [{x: 816,y: 407,w: 141},{x: 968,y: 540,w: 108}],popSpikes: [{x: 601,w: 54,y: 517,triggerX: 616,triggerDist: 65}],walls: [{x: 1109,y: 403,w: 38,h: 305}]},
   // 44
   {tag: "hollowCentre",events: [[672,"shatter",1]],slabs: [{x: 720,y: 528,w: 90},{x: 831,y: 510,w: 129},{x: 986,y: 502,w: 96}],plates: [{x: 633,y: 517,kind: "real"}],ceilSpikes: [[787,190]]},
   // 45
-  {tag: "freightElevator",events: [[885,"balcony",1193,348]],plates: [{x: 836,y: 489,kind: "real",ride: 0}],slabs: [{x: 749,y: 480,w: 174,moveY: {base: 480,amp: 94,speed: 2.15}},{x: 976,y: 408,w: 120}]},
+  {tag: "freightElevator",events: [[884,"balcony",1204,325]],plates: [{x: 836,y: 489,kind: "real",ride: 0}],slabs: [{x: 745,y: 485,w: 159,moveY: {base: 485,amp: 95,speed: 2.15}},{x: 974,y: 404,w: 105,crumble: 0.47}],saws: [{x1: 940,y1: 375,x2: 940,y2: 587,speed: 2.91,r: 22}]},
   // 46
   {tag: "flyTroll",slabs: [],plates: [{x: 509,y: 638,kind: "fly"}],ceilSpikes: [[820,226]],popSpikes: [],walls: [{x: 802,y: 392,w: 38,h: 316},{x: 1038,y: 471,w: 38,h: 237}]},
   // 47
   {tag: "burningFuse",events: [[792,"wave",1054,467,-315,744]],slabs: [{x: 744,y: 467,w: 322}],saws: [{x1: 1160,y1: 357,x2: 1160,y2: 546,r: 22,speed: 2.72}],plates: [{x: 658,y: 517,kind: "real"}],walls: [{x: 1110,y: 467,w: 38,h: 241}]},
   // 48
-  {tag: "falseRunway",events: [[517,"belt",395,712,517,334]],plates: [{x: 485,y: 517,kind: "real"}],slabs: [{x: 786,y: 446,w: 136,fake: true},{x: 920,y: 544,w: 142}],ceilSpikes: [[712,174]],popSpikes: [{x: 1130,w: 54,y: 574,triggerX: 1145,triggerDist: 65}]},
+  {tag: "falseRunway",events: [[517,"belt",395,712,517,334],[894,"wall",1138,447,43,127]],plates: [{x: 485,y: 517,kind: "real"}],slabs: [{x: 767,y: 419,w: 136,fake: true},{x: 886,y: 527,w: 193}],ceilSpikes: [[712,174]],popSpikes: []},
   // 49
   {tag: "blinkTroll",pitCuts: [],slabs: [{x: 725,y: 477,w: 110,blink: {period: 3,onDur: 2.2,phase: 1.88}},{x: 939,y: 416,w: 142,blink: {period: 3,onDur: 2.12,phase: 0.19}}],plates: [{x: 1010,y: 416,kind: "real",ride: 1}],popSpikes: [],conveyors: [{x1: 1095,x2: 1370,y: 574,speed: -186}]},
   // 50
@@ -1930,89 +2037,77 @@ input[type="range"]::-moz-range-thumb{
 
   // Under-deck bump plate (bounces cleanly downward so you never phase up into top fake spikes!)
   for (const pl of L.plates) {
-   if (pl.kind === 'under' && !pl.pressed && P.vy < 0 && oldY > 517 && P.y <= 517 && abs(P.x - pl.curX) < 46) {
+   if (pl.kind === 'under' && !pl.pressed && P.vy < 0 && oldY > 517 && P.y <= 517 && abs(P.x - pl.curX) < 36) {
     pl.pressed = true; P.y = 524; P.vy = 135; arm(true);
    }
   }
 
-  // Pit & cutout hazards!
-  if (!L.bridge && P.x > 718 && P.x < 1083 && P.y >= 658 && !P.on) { perish('spike'); return; }
-  for (const pc of L.pitCuts) {
-   if (!pc.opened) continue;
-   const baseY = pc.surface === 'floor' ? 638 : pc.surface === 'deck' ? 517 : 574;
-   if (P.x > pc.x1 + 4 && P.x < pc.x2 - 4 && P.y > baseY + 24 && P.y < baseY + 95) {
-    perish('pitCut'); return;
+  // Only hazards use this inset, in the original 1440 x 810 world.
+  const lo=P.up?P.y:P.y-54, hi=P.up?P.y+54:P.y;
+  const pad=3.5;
+  function hits(x,y,w,h,foot=8) {
+   return P.x+foot>x+pad && P.x-foot<x+w-pad && hi>y+pad && lo<y+h-pad;
+  }
+  // Sample the nearest tooth over the player's feet/head, not the empty
+  // corners between two triangular teeth. Vertices match drawSpikes.
+  function teethHit(x,y,w,count,h,inv=false) {
+   if(!hits(x,inv?y:y-h,w,h))return false;
+   const pitch=w/count, center=x+(lim(floor((P.x-x)/pitch),0,count-1)+.5)*pitch;
+   const gap=max(0,abs(P.x-center)-8);
+   const reach=h*(1-gap/(pitch*.5+1.5))-pad;
+   return reach>0 && (inv?lo<y+reach:hi>y-reach);
+  }
+  if(!L.bridge && teethHit(707,716,387,16,60)){perish('spike');return}
+  for(const pc of L.pitCuts){
+   if(!pc.opened)continue;
+   const base=pc.surface==='floor'?638:pc.surface==='deck'?517:574, w=pc.x2-pc.x1;
+   if(teethHit(pc.x1,base+54,w,max(3,floor(w/16)),26)){perish('pitCut');return}
+  }
+  if(P.y>719){perish('fall');return}
+  if(L.wave && (teethHit(pulseX()-28,L.wave.y-6,56,4,26)||hits(pulseX()-29,L.wave.y-6,58,7))){
+   perish('wave');return
+  }
+  for(const [x,w] of L.ceilSpikes){
+   if(teethHit(x,L.roof?160:204,w,max(4,floor(w/22)),L.roof?54:58,true)){perish('spike');return}
+  }
+  for(const ps of L.popSpikes){
+   if(ps.popped && ps.hNow>=10 && teethHit(ps.x,ps.y,ps.w,max(2,floor(ps.w/15)),ps.hNow,!!ps.invert)){
+    perish('popSpike');return
    }
   }
-  if (P.y > 719) { perish('fall'); return; }
-
-  const lo = P.up ? P.y : P.y - 54, hi = P.up ? P.y + 54 : P.y;
-
-  if(L.wave && abs(P.x-pulseX())<32 && hi>L.wave.y-30 && lo<L.wave.y){perish('wave');return}
-  // Ceiling spikes
-  for (const [sx, sw] of L.ceilSpikes) {
-   const spikeBot = L.roof ? 210 : 254;
-   if (P.x > sx - 4 && P.x < sx + sw + 4 && lo < spikeBot) { perish('spike'); return; }
+  for(const db of L.dropBlocks){
+   if(db.state!=='idle' && db.state!=='done' && hits(db.x,db.curY-58,db.w,58)){perish('dropBlock');return}
   }
-
-  // Popped spikes
-  for (const ps of L.popSpikes) {
-   if (!ps.popped || ps.hNow < 10) continue;
-   if (P.x > ps.x - 4 && P.x < ps.x + ps.w + 4) {
-    if (ps.invert ? (lo < ps.y + ps.hNow - 2 && hi > ps.y) : (hi > ps.y - ps.hNow + 3 && lo < ps.y)) {
-     perish('popSpike'); return;
-    }
-   }
+  for(const cr of L.crushers){
+   if(hits(cr.x,cr.curY-58,cr.w,58)){perish('crusher');return}
   }
-
-  // Drop blocks
-  for (const db of L.dropBlocks) {
-   if (db.state === 'fall' || db.state === 'wait' || db.state === 'rise') {
-    if (P.x > db.x - 8 && P.x < db.x + db.w + 8 && lo < db.curY - 2 && hi > db.curY - 58) {
-     perish('dropBlock'); return;
-    }
-   }
+  for(const sw of L.saws){
+   if((sw.rushOnArm||sw.rushOnFakeDoor||sw.rushOnDoorFled)&&!sw.rushing)continue;
+   if(sw.needDoorFled && L.door.fleeStage<1)continue;
+   // Radius to the tips minus the inset, against a capsule from feet to head.
+   const dy=sw.curY-lim(sw.curY,lo+8,hi-8);
+   if(hypot(P.x-sw.curX,dy)<sw.r+4-pad+8){perish('saw');return}
   }
-
-  // Hydraulic crushers
-  for (const cr of L.crushers) {
-   if (P.x > cr.x - 8 && P.x < cr.x + cr.w + 8 && lo < cr.curY - 2 && hi > cr.curY - 62) {
-    perish('crusher'); return;
-   }
+  for(const lz of L.lasers){
+   if(lz.active && hits(lz.x-6,lz.top+13,12,lz.bottom-lz.top-13,6)){perish('beam');return}
   }
-
-  // Saws
-  const pcx = P.x, pcy = (lo + hi) * 0.5;
-  for (const sw of L.saws) {
-   if ((sw.rushOnArm || sw.rushOnFakeDoor || sw.rushOnDoorFled) && !sw.rushing) continue;
-   if (sw.needDoorFled && L.door.fleeStage < 1) continue;
-   if (hypot(pcx - sw.curX, pcy - sw.curY) < sw.r + 12) { perish('saw'); return; }
-  }
-
-  // Lasers
-  for (const lz of L.lasers) {
-   if (lz.active && abs(P.x - lz.x) < 10 && hi > lz.top + 9 && lo < lz.bottom - 2) {
-    perish('beam'); return;
-   }
-  }
-
-  // Chaser spiked wall!
-  if (L.chaser && L.chaser.active && (L.chaser.speed<0?P.x>L.chaser.x-16:P.x<L.chaser.x+16)) {
-   perish('chaser'); return;
+  if(L.chaser?.active){
+   const dist=(P.x-L.chaser.x)*Math.sign(L.chaser.speed);
+   if(dist<18-pad){perish('chaser');return}
   }
  }
 
  function checkPlates() {
   for (const pl of L.plates) {
    if (pl.hidden || pl.kind === 'under') {pl.wasOn=false; continue;}
-   const on = !!P.on && abs(P.y - pl.curY) < 6 && abs(P.x - pl.curX) < 42;
+   const on = !!P.on && abs(P.y - pl.curY) < 6 && abs(P.x - pl.curX) < 32;
    const tap = on && !pl.wasOn;
    pl.rest = on;
    if (tap) {
     if (pl.kind === 'fake') {
      noise('fake'); triggerShake(4, 0.12);
      if (pl.spikeOnStep) {
-      L.popSpikes.push({ x: pl.curX - 34, w: 68, y: pl.curY, triggerX: pl.curX, triggerDist: 999, popped: true, popT: 0, hNow: 28 });
+      L.popSpikes.push({ x: pl.curX - 24, w: 48, y: pl.curY, triggerX: pl.curX, triggerDist: 999, popped: true, popT: 0, hNow: 28 });
      }
      if (pl.dropDeckCut) {
       L.pitCuts.push({ surface: 'deck', x1: pl.dropDeckCut[0], x2: pl.dropDeckCut[1], triggerX: pl.curX, opened: true });
@@ -2186,7 +2281,7 @@ input[type="range"]::-moz-range-thumb{
   const x = pl.curX, y = pl.curY, cap = 76;
   const lit = pl.pressed && pl.kind !== 'fake';
   c.save(); c.translate(x, y);
-  if (pl.kind === 'under') c.scale(1, -1);
+  c.scale(.68,pl.kind === 'under'?-.68:.68);
   rect(-cap / 2 - 10, -5, cap + 20, 7, black);
   rect(-cap / 2 - 6, -9, cap + 12, 7, '#222420');
   const a = pl.rest || lit ? 4 : 13;
@@ -2208,7 +2303,7 @@ input[type="range"]::-moz-range-thumb{
   }
   c.save();
   if (s.hidden) c.globalAlpha = s.revealAlpha;
-  else if (s.blink && s.blinkFrac < 0.28) c.globalAlpha = 0.45 + 0.55 * sin(time * 32) ** 2;
+  else if (s.blink && s.blinkFrac < 0.28) c.globalAlpha = 0.45 + 0.55 * sin(L.t * 32) ** 2;
 
   for (const a of [x + 14, x + w - 14]) {
    line(a, 89, a, y, '#292b28', 2.2); rect(a - 4, y - 22, 8, 20, '#171817');
@@ -2227,7 +2322,7 @@ input[type="range"]::-moz-range-thumb{
  function drawConveyor(x1, x2, y, speed) {
   if (abs(speed) < 1) return;
   rect(x1, y - 3, x2 - x1, 7, '#1b1d1b');
-  const d = Math.sign(speed), off = ((time * speed * 0.45) % 24 + 24) % 24;
+  const d = Math.sign(speed), off = ((L.t * speed * 0.45) % 24 + 24) % 24;
   c.strokeStyle = '#d4b46a'; c.lineWidth = 2; c.beginPath();
   for (let px = x1 + off; px < x2 - 6; px += 24) {
    c.moveTo(px - d * 5, y - 2); c.lineTo(px + d * 3, y + 1); c.lineTo(px - d * 5, y + 4);
@@ -2481,7 +2576,7 @@ input[type="range"]::-moz-range-thumb{
  // =========================================================================
  function syncHUD() {
   const info = PARTS[partOf(level)];
-  $('chapterName').textContent = info.roman + '  /  ' + info.name.toLocaleUpperCase('tr');
+  $('chapterName').textContent = info.roman + '  /  ' + T(info.name).toLocaleUpperCase(data.lang);
  }
  function toggleMute() {
   data.muted = !data.muted;
@@ -2508,7 +2603,7 @@ input[type="range"]::-moz-range-thumb{
   $('home').hidden = false; $('overlay').hidden = true;
   $('frame').classList.add('atHome');
   const any = data.done.length || data.deaths || data.current !== 1;
-  $('startLabel').textContent = any ? 'Devam et' : 'Başla';
+  $('startLabel').textContent = any ? T('Devam et') : T('Başla');
   $('resumeNo').textContent = any ? num(data.current) : '';
   $('again').hidden = !any;
   $('completed').textContent = num(data.done.length) + ' / ' + TOTAL;
@@ -2548,7 +2643,7 @@ input[type="range"]::-moz-range-thumb{
   modal = kind; release(); $('panel').scrollTop=0;
   $('label').textContent = homeOpen
    ? 'FALSE FLOOR   /   ' + num(data.done.length) + ' — ' + TOTAL
-   : PARTS[partOf(level)].name.toLocaleUpperCase('tr') + '   /   ' + num(level) + ' — ' + TOTAL;
+   : T(PARTS[partOf(level)].name).toLocaleUpperCase(data.lang) + '   /   ' + num(level) + ' — ' + TOTAL;
   $('heading').textContent = title;
   $('copy').textContent = body; $('copy').hidden = !body;
   $('overlay').hidden = false;
@@ -2573,17 +2668,17 @@ input[type="range"]::-moz-range-thumb{
   if (modal && !['levels', 'controls', 'settings', 'confirm'].includes(modal)) return;
   modalReturn = 'pause';
   const info = PARTS[partOf(level)];
-  show('Duraklatıldı', info.roman + ' · ' + info.name + '   ·   Bölüm ' + num(level) + '   ·   ' + data.deaths + ' ölüm', 'pause');
-  act('Devam et', hide);
-  act('Ayarlar', () => openSettings('pause'));
-  act('Bölümler', () => levels(partOf(level), 'pause'));
-  act('Kontroller', () => controls('pause'));
-  act('Ana menü', () => home());
+  show(T('Duraklatıldı'), info.roman + ' · ' + T(info.name) + T('   ·   Bölüm ') + num(level) + '   ·   ' + deathsText(), 'pause');
+  act(T('Devam et'), hide);
+  act(T('Ayarlar'), () => openSettings('pause'));
+  act(T('Bölümler'), () => levels(partOf(level), 'pause'));
+  act(T('Kontroller'), () => controls('pause'));
+  act(T('Ana menü'), () => home());
  }
 
  function openSettings(from = homeOpen ? 'home' : 'pause') {
   modalReturn = from;
-  show('Ayarlar', '', 'settings');
+  show(T('Ayarlar'), '', 'settings');
   const box = $('settingsBody'); box.hidden = false;
 
   const makeSlider = (label, desc, val, onChange) => {
@@ -2592,78 +2687,62 @@ input[type="range"]::-moz-range-thumb{
    lbl.innerHTML = `<strong>${label}</strong><span>${desc}</span>`;
    const ctrl = document.createElement('div'); ctrl.className = 'settingCtrl rangeWrap';
    const inp = document.createElement('input');
-   inp.type = 'range'; inp.min = '0'; inp.max = '100'; inp.value = String(Math.round(val * 100));
+   inp.type = 'range'; inp.step='5'; inp.setAttribute('aria-label',label); inp.min = '0'; inp.max = '100'; inp.value = String(Math.round(val * 100));
    const out = document.createElement('span'); out.className = 'rangeVal'; out.textContent = inp.value + '%';
-   inp.oninput = () => { out.textContent = inp.value + '%'; onChange(Number(inp.value) / 100); };
+   inp.oninput = () => { inp.value=String(5*Math.round(Number(inp.value)/5)); out.textContent = inp.value + '%'; onChange(Number(inp.value) / 100); };
    ctrl.append(inp, out); row.append(lbl, ctrl); box.append(row);
   };
 
-  makeSlider('Müzik Sesi', 'Kasvetli ortam müziği', data.muted ? 0 : data.musicVol, v => {
+  makeSlider(T('Müzik Sesi'), T('Kasvetli ortam müziği'), data.musicVol, v => {
    data.musicVol = v; if (v > 0 && data.muted) data.muted = false;
    applySettings(); wake(); save();
   });
-  makeSlider('Efekt Sesi', 'Adım, zıplama ve tuzak sesleri', data.muted ? 0 : data.sfxVol, v => {
+  makeSlider(T('Efekt Sesi'), T('Adım, zıplama ve tuzak sesleri'), data.sfxVol, v => {
    data.sfxVol = v; if (v > 0 && data.muted) data.muted = false;
    applySettings(); wake(); noise('click'); save();
   });
 
-  const sizeRow = document.createElement('div'); sizeRow.className = 'settingRow';
-  sizeRow.innerHTML = '<div class="settingLabel"><strong>Buton Boyutu</strong><span>Dokunmatik yürüme ve zıplama tuşları</span></div>';
-  const seg = document.createElement('div'); seg.className = 'settingCtrl segGroup';
-  for (const [k, txt] of [['sm', 'Küçük'], ['md', 'Orta'], ['lg', 'Büyük']]) {
-   const b = document.createElement('button'); b.type = 'button';
-   b.className = 'segBtn' + (data.btnSize === k ? ' active' : ''); b.textContent = txt;
-   b.onclick = () => {
-    data.btnSize = k; applySettings(); save();
-    [...seg.children].forEach(ch => ch.classList.toggle('active', ch === b));
-    noise('click');
-   };
-   seg.append(b);
+  function options(key,label,desc,items){
+   const row=document.createElement('div');row.className='settingRow';
+   const title=document.createElement('div');title.className='settingLabel';
+   const strong=document.createElement('strong');strong.textContent=T(label);title.append(strong);
+   if(desc){const sub=document.createElement('span');sub.textContent=T(desc);title.append(sub)}
+   const group=document.createElement('div');group.className='settingCtrl segGroup';
+   group.setAttribute('role','group');group.setAttribute('aria-label',T(label));
+   for(const [value,txt] of items){
+    const b=document.createElement('button');b.type='button';b.textContent=T(txt);
+    b.className='segBtn'+(data[key]===value?' active':'');
+    b.setAttribute('aria-pressed',String(data[key]===value));
+    if(key==='lang'){b.lang=value;b.setAttribute('aria-label',value==='en'?'English':'Türkçe')}
+    b.onclick=()=>{
+     data[key]=value;save();noise('click');
+     if(key==='lang'){language();openSettings(from);return}
+     applySettings();
+     for(const el of group.children){el.classList.toggle('active',el===b);el.setAttribute('aria-pressed',String(el===b))}
+    };
+    group.append(b);
+   }
+   row.append(title,group);box.append(row);
   }
-  sizeRow.append(seg); box.append(sizeRow);
-
-  const fontRow = document.createElement('div'); fontRow.className = 'settingRow';
-  fontRow.innerHTML = '<div class="settingLabel"><strong>Yazı Boyutu</strong><span>Menüler ve kısım adı</span></div>';
-  const fontSeg = document.createElement('div'); fontSeg.className = 'settingCtrl segGroup';
-  for (const [k, txt] of [['sm', 'Küçük'], ['md', 'Orta'], ['lg', 'Büyük']]) {
-   const b = document.createElement('button'); b.type = 'button';
-   b.className = 'segBtn' + (data.textSize === k ? ' active' : ''); b.textContent = txt;
-   b.onclick = () => {
-    data.textSize = k; applySettings(); save();
-    [...fontSeg.children].forEach(ch => ch.classList.toggle('active', ch === b));
-    noise('click');
-   };
-   fontSeg.append(b);
-  }
-  fontRow.append(fontSeg); box.append(fontRow);
-
-  const shakeRow = document.createElement('div'); shakeRow.className = 'settingRow';
-  shakeRow.innerHTML = '<div class="settingLabel"><strong>Ekran Sarsıntısı</strong><span>Tuzak, pres ve ölüm titreşimleri</span></div>';
-  const shakeSeg = document.createElement('div'); shakeSeg.className = 'settingCtrl segGroup';
-  for (const [val, txt] of [[true, 'Açık'], [false, 'Kapalı']]) {
-   const b = document.createElement('button'); b.type = 'button';
-   b.className = 'segBtn' + (data.shake === val ? ' active' : ''); b.textContent = txt;
-   b.onclick = () => {
-    data.shake = val; save();
-    [...shakeSeg.children].forEach(ch => ch.classList.toggle('active', ch === b));
-    noise('click');
-   };
-   shakeSeg.append(b);
-  }
-  shakeRow.append(shakeSeg); box.append(shakeRow);
-  act('Geri', back);
+  const sizes=[['sm',T('Küçük')],['md',T('Orta')],['lg',T('Büyük')]];
+  options('btnSize',T('Buton Boyutu'),T('Dokunmatik yürüme ve zıplama tuşları'),sizes);
+  options('textSize',T('Yazı Boyutu'),T('Menüler ve kısım adı'),sizes);
+  options('shake',T('Ekran Sarsıntısı'),T('Tuzak, pres ve ölüm titreşimleri'),[[true,T('Açık')],[false,T('Kapalı')]]);
+  options('lang',T('Dil'),'',[['tr','Türkçe'],['en','English']]);
+  box.prepend(box.lastElementChild);
+  act(T('Geri'), back);
  }
 
  function unlocked(n) { return n === 1 || data.done.includes(n) || n === data.current || n <= (data.access || 1); }
 
  function levels(index = partOf(level), from = modalReturn || (homeOpen ? 'home' : 'pause')) {
   modalReturn = from;
-  show('Bölümler', num(data.done.length) + ' / ' + TOTAL + ' tamamlandı   ·   ' + data.deaths + ' ölüm', 'levels');
+  show(T('Bölümler'), num(data.done.length) + ' / ' + TOTAL + T(' tamamlandı   ·   ') + deathsText(), 'levels');
   $('partTabs').hidden = $('choices').hidden = false;
   PARTS.forEach((p, i) => {
    const el = document.createElement('button'), b = document.createElement('b');
    el.type = 'button'; b.textContent = p.roman + '   ' + num(data.done.filter(n => partOf(n) === i).length) + '/20';
-   el.append(b, document.createTextNode(p.name)); el.className = i === index ? 'active' : '';
+   el.append(b, document.createTextNode(T(p.name))); el.className = i === index ? 'active' : '';
    el.onclick = () => levels(i, from); $('partTabs').append(el);
   });
   for (let n = index * 20 + 1; n <= index * 20 + 20; n++) {
@@ -2674,39 +2753,39 @@ input[type="range"]::-moz-range-thumb{
    el.classList.toggle('current', n === data.current);
    el.onclick = () => launch(n); $('choices').append(el);
   }
-  act('Geri', back);
+  act(T('Geri'), back);
  }
 
  function controls(from = modalReturn || (homeOpen ? 'home' : 'pause')) {
   modalReturn = from;
-  show('Kontroller',
-   'Bilgisayar\nA D / ← →    Yürü      ·    Space / W / ↑    Zıpla\nR            Baştan    ·    M                Ses\nF            Tam ekran ·    Esc / P          Duraklat\n\nTelefon (Yatay Ekran)\nSol alt      ← → Yürü  ·    Sağ alt          ↑ Zıpla',
+  show(T('Kontroller'),
+   T('Bilgisayar\nA D / ← →    Yürü      ·    Space / W / ↑    Zıpla\nR            Baştan    ·    M                Ses\nF            Tam ekran ·    Esc / P          Duraklat\n\nTelefon (Yatay Ekran)\nSol alt      ← → Yürü  ·    Sağ alt          ↑ Zıpla'),
    'controls');
-  act('Geri', back);
+  act(T('Geri'), back);
  }
 
  function confirmNew() {
   modalReturn = 'home';
-  show('Yeni oyun', 'Tüm bölüm kaydın ve ölüm sayacın sıfırlanacak.', 'confirm');
-  act('Vazgeç', back);
-  act('Sıfırla ve başla', () => { data.done = []; data.deaths = 0; data.access = 1; launch(1); });
+  show(T('Yeni oyun'), T('Tüm bölüm kaydın ve ölüm sayacın sıfırlanacak.'), 'confirm');
+  act(T('Vazgeç'), back);
+  act(T('Sıfırla ve başla'), () => { data.done = []; data.deaths = 0; data.access = 1; launch(1); });
  }
 
  function nextPart() {
   const idx = partOf(level) + 1, p = PARTS[idx];
-  show(PARTS[idx - 1].name + ' geçildi', p.roman + '  /  ' + p.name + '   ·   ' + num(level + 1) + ' – ' + num(level + 20), 'part');
-  act('Sonraki kısım', () => launch(level + 1));
-  act('Ana menü', () => home());
+  show(T(PARTS[idx - 1].name) + T(' geçildi'), p.roman + '  /  ' + T(p.name) + '   ·   ' + num(level + 1) + ' – ' + num(level + 20), 'part');
+  act(T('Sonraki kısım'), () => launch(level + 1));
+  act(T('Ana menü'), () => home());
  }
 
  function finishGame() {
   const missing = ROOMS.findIndex((_, i) => !data.done.includes(i + 1));
-  show(missing < 0 ? 'Son şaka bitti.' : 'Son kapı açıldı.',
-   (missing < 0 ? 'Beş kısım. Yüz oda tamamlandı.' : data.done.length + ' / ' + TOTAL + ' bölüm tamamlandı.') +
-   '\nToplam ölüm: ' + data.deaths, 'end');
-  if (missing >= 0) act('Eksikleri tamamla', () => launch(missing + 1));
-  act('Ana menü', () => home());
-  act('Tekrar oyna', () => launch(1));
+  show(missing < 0 ? T('Son şaka bitti.') : T('Son kapı açıldı.'),
+   (missing < 0 ? T('Beş kısım. Yüz oda tamamlandı.') : data.done.length + ' / ' + TOTAL + T(' bölüm tamamlandı.')) +
+   T('\nToplam ölüm: ') + data.deaths, 'end');
+  if (missing >= 0) act(T('Eksikleri tamamla'), () => launch(missing + 1));
+  act(T('Ana menü'), () => home());
+  act(T('Tekrar oyna'), () => launch(1));
  }
 
  function reset() { if (modal || L.end > 0) return; spawn(level, 'reset'); noise('close'); }
@@ -2754,9 +2833,9 @@ input[type="range"]::-moz-range-thumb{
  addEventListener('keyup', e => held.delete(e.code));
 
  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && !modal && L && !L.end)pauseGame(); });
- function away() { release(); AudioEngine.suspend(true); if (!modal && L && L.t > 0.3 && !L.end) pauseGame(); }
+ function away() { release(); pending=0; AudioEngine.suspend(true); if (!modal && L && !L.end) pauseGame(); }
  addEventListener('blur', away);
- document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else AudioEngine.suspend(false); });
+ document.addEventListener('visibilitychange', () => { pending=0;last=performance.now();if (document.hidden) away(); else AudioEngine.suspend(false); });
 
  let last = performance.now(), pending = 0, coverTime = 0;
 
@@ -2766,24 +2845,26 @@ input[type="range"]::-moz-range-thumb{
   }
   buildCover();
   if (isCoarse() || location.search.includes('touch=1')) $('frame').classList.add('touchActive');
-  applySettings();
+  language();applySettings();
   spawn(level);
   home();
 
   function frame(now) {
-   const passed = lim((now - last) * 0.001, 0, 0.12); last = now;
+   const passed = lim((now - last) * 0.001, 0, 0.05); last = now;
+   if(document.hidden){pending=0;return requestAnimationFrame(frame)}
    if (modal === 'home') {
     coverTime += passed; pending += passed;
     if (pending > 1 / 30) { drawCoverAnim(coverTime); pending = 0; }
    } else if (!modal) {
     pending += passed;
-    while (pending >= DT && !modal) { step(); pending -= DT; }
+    while (pending + 1e-10 >= DT && !modal) { pending = max(0,pending-DT); step(); }
     renderRoom();
    }
    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
  }
+
 
 
 

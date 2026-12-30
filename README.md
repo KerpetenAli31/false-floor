@@ -28,7 +28,7 @@ Her kısımda 20 kısa oda var. İlk odalarda tek bir numara görürsün. Dörd�
 
 ![Son Şaka kısmında mobil kontroller](screenshots/mobil.jpg)
 
-Ayarlar menüsünde müzik ve efekt sesini, tuş ve yazı boyutunu değiştirebilir, ekran sarsıntısını kapatabilirsin. İlerleme aynı cihaz ve tarayıcıda otomatik kaydedilir. İki sürümün kayıtları ayrıdır.
+Oyun Türkçe veya İngilizce açılır. Ayarlar menüsünden dili değiştirebilir, müzik ve efekt sesini 5’er puanlık adımlarla ayarlayabilirsin. Tuş ve yazı boyutunu değiştirebilir, ekran sarsıntısını kapatabilirsin. İlerleme aynı cihaz ve tarayıcıda otomatik kaydedilir. İki sürümün kayıtları ayrıdır.
 
 ## Klasik sürüm
 
